@@ -218,6 +218,63 @@ table.tbl{width:100%;border-collapse:collapse;font-size:14px}
 .auth .langsw.dark{border-color:rgba(255,255,255,.4)}.auth .langsw.dark button{color:#fff}.auth .langsw.dark button.on{background:rgba(255,255,255,.25);color:#fff}
 .auth-card .auth-top img{mix-blend-mode:normal!important;background:#fff;border-radius:14px;padding:4px}
 @media(max-width:560px){.auth{padding:12px!important}}
+/* ===== NX neon animated login (teacher) ===== */
+
+@keyframes nx-glow{from{box-shadow:0 0 18px rgba(0,212,255,.45),0 0 48px rgba(0,212,255,.18),inset 0 0 22px rgba(0,212,255,.08)}to{box-shadow:0 0 30px rgba(0,229,255,.9),0 0 90px rgba(0,212,255,.35),inset 0 0 36px rgba(0,212,255,.18)}}
+@keyframes nx-pop{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes nx-sweep{from{clip-path:polygon(100% 0,100% 0,100% 100%,100% 100%)}to{clip-path:polygon(70% 0,100% 0,100% 100%,50% 100%)}}
+@keyframes nx-sweepm{from{clip-path:polygon(0 0,100% 0,100% 0,0 0)}to{clip-path:polygon(0 0,100% 0,100% 62%,0 100%)}}
+@keyframes nx-rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes nx-slide{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:none}}
+@keyframes nx-shine{0%{background-position:0% 0%}100%{background-position:100% 100%}}
+@keyframes nx-float{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(40px,-30px) scale(1.15)}}
+@keyframes nx-float2{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-50px,34px) scale(1.2)}}
+@keyframes nx-btn{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+@keyframes nx-grid{from{background-position:0 0,0 0}to{background-position:46px 46px,46px 46px}}
+
+#auth.auth:not([hidden]){display:grid!important;place-items:center!important;min-height:100vh;padding:24px 0!important;position:relative;overflow:hidden!important}
+#auth.auth{background:radial-gradient(circle at 18% 22%,rgba(0,212,255,.16),transparent 38%),radial-gradient(circle at 85% 80%,rgba(80,70,255,.16),transparent 40%),linear-gradient(rgba(0,212,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,.045) 1px,transparent 1px),#080c1c!important;background-size:auto,auto,46px 46px,46px 46px,auto!important;animation:nx-grid 8s linear infinite}
+
+#auth.auth::before{content:"";position:fixed;inset:0;display:block!important;pointer-events:none;background:var(--nx-logo,none) center/min(70vmin,520px) no-repeat;opacity:.06;z-index:0;clip-path:none}
+#auth.auth::after{display:none!important}
+
+#auth .auth-card{position:relative!important;width:min(940px,94vw)!important;max-width:none!important;min-height:560px;margin:auto!important;border:2px solid #00d4ff!important;border-radius:10px!important;background:#0b1022!important;overflow:hidden!important;display:block!important;animation:nx-pop .8s cubic-bezier(.2,.8,.2,1) both,nx-glow 3.2s ease-in-out .8s infinite alternate!important;box-shadow:0 0 24px rgba(0,212,255,.6)!important;color:#fff}
+#auth .auth-card::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(135deg,#0a5f7e 0%,#15e6ff 25%,#0a6d8c 50%,#15e6ff 75%,#0a5f7e 100%);background-size:300% 300%;clip-path:polygon(70% 0,100% 0,100% 100%,50% 100%);animation:nx-sweep 1.2s cubic-bezier(.7,0,.2,1) .15s both,nx-shine 5s ease-in-out infinite alternate}
+#auth .auth-card::after{content:"WELCOME BACK!";position:absolute;z-index:1;right:5%;top:50%;transform:translateY(-50%);width:26%;text-align:right;font:800 clamp(26px,3.6vw,40px)/1.1 'Inter',system-ui,sans-serif;letter-spacing:.02em;color:#fff;text-shadow:0 0 18px rgba(255,255,255,.55),0 0 40px rgba(0,229,255,.7);pointer-events:none;animation:nx-slide .9s cubic-bezier(.2,.8,.2,1) .7s both}
+html[lang=so] #auth .auth-card::after{content:"KU SOO DHAWOOW!"}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ #auth .auth-card{width:94vw!important;min-height:0}
+ #auth .auth-card::before{inset:0 0 auto 0;height:150px;clip-path:polygon(0 0,100% 0,100% 62%,0 100%);animation:nx-sweepm 1s cubic-bezier(.7,0,.2,1) .15s both,nx-shine 5s ease-in-out infinite alternate}
+ #auth .auth-card::after{left:0;right:0;top:58px;width:auto;transform:none;text-align:center;font-size:24px}
+}
+@media(prefers-reduced-motion:reduce){#auth .auth-card,#auth .auth-card::before,#auth .auth-card::after{animation:none!important}}
+
+#auth .auth-card{padding:36px 48% 36px 40px!important;box-sizing:border-box;border-radius:10px!important}
+#auth .auth-card>*{position:relative;z-index:2}
+#auth .auth-card .auth-top img{background:#fff;border-radius:14px;padding:4px}
+@media(max-width:760px),(max-aspect-ratio:1/1){#auth .auth-card{padding:170px 22px 26px!important}}
+
+#auth .auth-card h1,#auth .auth-card h2,#auth .auth-card h3,#auth .auth-card label,#auth .auth-card b,#auth .auth-card .logo span{color:#fff!important}
+#auth .auth-card h1,#auth .auth-card h2{font-size:clamp(26px,3vw,32px)!important;font-weight:800;letter-spacing:-.01em;text-shadow:0 0 18px rgba(0,212,255,.35)}
+#auth .auth-card p,#auth .auth-card .muted,#auth .auth-card small,#auth .auth-card .small{color:#a9c2d6!important}
+#auth .auth-card .fg{position:relative}
+#auth .auth-card label{font-size:12.5px!important;font-weight:600;letter-spacing:.03em;color:#9fdcf0!important}
+#auth .auth-card input,#auth .auth-card select{background:transparent!important;border:0!important;border-bottom:2px solid rgba(255,255,255,.5)!important;border-radius:0!important;color:#fff!important;padding:10px 4px!important;height:auto!important;box-shadow:none!important;transition:border-color .25s,box-shadow .25s}
+#auth .auth-card input::placeholder{color:rgba(255,255,255,.4)}
+#auth .auth-card input:focus,#auth .auth-card select:focus{border-bottom-color:#00e5ff!important;box-shadow:0 8px 14px -10px #00e5ff!important;outline:0}
+#auth .auth-card input:-webkit-autofill{-webkit-text-fill-color:#fff;transition:background-color 9999s}
+#auth .auth-card a,#auth .auth-card .home-link{color:#47e1ff!important;transition:color .2s,text-shadow .2s}
+#auth .auth-card a:hover{color:#fff!important;text-shadow:0 0 12px #00e5ff}
+#auth .auth-card .btn-primary,#auth .auth-card button[type=submit]{border:0!important;border-radius:999px!important;color:#04121c!important;font-weight:800!important;letter-spacing:.04em;background:linear-gradient(90deg,#0a8fb0,#00e5ff,#0a8fb0)!important;background-size:200% 100%!important;box-shadow:0 0 18px rgba(0,229,255,.55);transition:transform .2s,box-shadow .2s;animation:nx-btn 3.5s linear infinite}
+#auth .auth-card .btn-primary:hover,#auth .auth-card button[type=submit]:hover{transform:translateY(-2px);box-shadow:0 0 32px rgba(0,229,255,.95)}
+#auth .auth-card .btn:not(.btn-primary){background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.3)!important;color:#fff!important;border-radius:999px!important}
+#auth .auth-card .alert{background:rgba(255,70,90,.14)!important;border:1px solid rgba(255,90,110,.5)!important;color:#ffb3bd!important;border-radius:10px}
+#auth .auth-card .alert.ok,#auth .auth-card .alert.success{background:rgba(0,229,160,.12)!important;border-color:rgba(0,229,160,.5)!important;color:#9af5d2!important}
+#auth .auth-card form>*,#auth .auth-card .fg,#auth .auth-card h1,#auth .auth-card h2,#auth .auth-card .alert{animation:nx-rise .7s cubic-bezier(.2,.8,.2,1) both}
+#auth .auth-card h1,#auth .auth-card h2{animation-delay:.45s}
+#auth .auth-card .fg:nth-of-type(1){animation-delay:.6s}#auth .auth-card .fg:nth-of-type(2){animation-delay:.72s}#auth .auth-card .fg:nth-of-type(3){animation-delay:.84s}
+#auth .auth-card .btn-primary,#auth .auth-card button[type=submit]{animation:nx-rise .7s cubic-bezier(.2,.8,.2,1) .95s both,nx-btn 3.5s linear 1.7s infinite}
+@media(prefers-reduced-motion:reduce){#auth .auth-card *{animation:none!important}}
 </style>
 </head>
 <body>
@@ -390,7 +447,7 @@ ACT.lang = el => setLang(el.dataset.id);
 function showAuth(mode = 'login', msg = '', type = 'err') {
   AUTHMODE = mode; $('#boot').hidden = true; $('#app').hidden = true; const host = $('#auth'); host.hidden = false; host.className = 'auth';
   const logo = BRAND.logo ? `<img src="${esc(BRAND.logo)}" alt="" style="width:64px;height:64px;object-fit:contain;mix-blend-mode:multiply">` : `<div class="logo" style="background:var(--blue);color:#fff">${ic('book', 22)}</div>`;
-  if (BRAND.logo) host.style.setProperty('background', `linear-gradient(rgba(6,48,47,.88),rgba(6,48,47,.94)), url("${BRAND.logo}") center/min(85vmin,620px) no-repeat, linear-gradient(160deg,#06302F,#0B5D5E)`, 'important');
+  host.style.removeProperty('background'); host.style.setProperty('--nx-logo', BRAND.logo ? 'url("' + BRAND.logo + '")' : 'none');
   if (mode === 'forgot') {
     host.innerHTML = `<div class="auth-card"><a class="home-link" href="${homeHref()}">&larr; ${t('home_back')}</a><div class="auth-top">${logo}${langSwitch('dark')}</div><h1>${t('forgot')}</h1><p class="muted" style="margin:0 0 16px">${t('login_sub')}</p>
       ${msg ? `<div class="alert ${type}">${esc(msg)}</div>` : ''}
