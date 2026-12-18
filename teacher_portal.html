@@ -65,12 +65,12 @@ label.f{display:block;font-weight:600;font-size:13px;margin:0 0 5px}
 .langsw button{background:transparent;border:0;color:#fff;padding:6px 10px;font-weight:600;font-size:12.5px;cursor:pointer;opacity:.75}
 .langsw button.on{background:rgba(255,255,255,.22);opacity:1}
 .langsw.dark{border-color:var(--line)} .langsw.dark button{color:var(--ink)} .langsw.dark button.on{background:var(--blue-l);color:var(--blue)}
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom)}
 .tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;color:var(--ink2);font-size:11.5px;font-weight:600}
 .tabbar a.on{color:var(--blue)}
 main{max-width:980px;margin:0 auto;padding:16px 14px 96px}
 @media(min-width:820px){
-  .tabbar{position:static;max-width:980px;margin:14px auto 0;border:1px solid var(--line);border-radius:12px;grid-template-columns:repeat(4,max-content);gap:6px;padding:6px;box-shadow:var(--shadow)}
+  .tabbar{position:static;max-width:980px;margin:14px auto 0;border:1px solid var(--line);border-radius:12px;grid-template-columns:repeat(5,max-content);gap:6px;padding:6px;box-shadow:var(--shadow)}
   .tabbar a{flex-direction:row;gap:8px;padding:9px 16px;font-size:14px;border-radius:9px}
   .tabbar a.on{background:var(--blue-l)}
   main{padding-bottom:40px}
@@ -364,6 +364,32 @@ option{background:#0a1128;color:#e6f0ff}
 h1,h2,h3,h4{color:#fff}
 .sheet *,#print-root *,.bk-frame *,.bk-page *,.doc *{color:inherit}
 .sheet,.bk-frame,.bk-page,.doc,#print-root{background:#fff!important;color:#0E2F30!important}
+/* teacher tools */
+.tx-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}
+@media(min-width:700px){.tx-grid{grid-template-columns:repeat(4,1fr)}}
+.tx-card{position:relative;display:flex;flex-direction:column;gap:4px;padding:16px 14px;border-radius:16px;border:1px solid rgba(0,212,255,.25)!important;background:linear-gradient(160deg,#0f1736,#0b1127);color:var(--ink);text-decoration:none;box-shadow:0 0 18px rgba(0,212,255,.08);transition:transform .2s,box-shadow .2s,border-color .2s;min-height:128px}
+.tx-card:hover{transform:translateY(-3px);box-shadow:0 0 26px rgba(0,212,255,.35);border-color:rgba(0,212,255,.65)!important}
+.tx-card b{font-size:15px;color:#fff}.tx-card small{color:var(--ink2);font-size:12px;line-height:1.35}
+.tx-ic{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:13px;background:rgba(0,212,255,.12);color:#19d8ff;margin-bottom:6px;box-shadow:0 0 14px rgba(0,212,255,.25)}.tx-ic.sm{width:38px;height:38px;flex:none;margin:0}
+.tx-badge{position:absolute;top:10px;right:10px;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:#f43f5e;color:#fff;font-style:normal;font-size:12px;font-weight:800;display:grid;place-items:center;box-shadow:0 0 12px rgba(244,63,94,.6)}.tx-badge.s{position:static;display:inline-grid;height:18px;min-width:18px;font-size:11px;vertical-align:middle}
+.tx-next{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:16px;border:1px solid rgba(0,212,255,.45);background:linear-gradient(135deg,rgba(0,212,255,.18),rgba(0,100,200,.12));color:#fff;text-decoration:none;box-shadow:0 0 22px rgba(0,212,255,.2)}
+.tx-next div{display:flex;flex-direction:column}.tx-next span{color:var(--ink2);font-size:13px}
+.tx-slot{display:flex;gap:12px;align-items:center;padding:12px 14px;margin-bottom:8px;border-radius:14px;border:1px solid rgba(0,212,255,.18);background:rgba(14,20,48,.7)}
+.tx-slot.on{border-color:#19d8ff;box-shadow:0 0 18px rgba(0,212,255,.4)}.tx-time{display:flex;flex-direction:column;align-items:center;min-width:54px;color:#19d8ff}.tx-time span{color:var(--ink2);font-size:12px}
+.tx-today{color:#19d8ff!important;text-shadow:0 0 12px rgba(0,212,255,.6)}
+.tx-item{margin-bottom:10px}.tx-item.unread{border-color:rgba(0,212,255,.6)!important;box-shadow:0 0 16px rgba(0,212,255,.18)}
+.tx-row{display:flex;gap:10px;align-items:flex-start}.tx-row .grow{min-width:0}
+.tx-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.tx-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#19d8ff;box-shadow:0 0 8px #19d8ff;margin-right:6px}
+.tx-meter{height:7px;border-radius:99px;background:rgba(255,255,255,.08);margin-top:10px;overflow:hidden}.tx-meter i{display:block;height:100%;background:linear-gradient(90deg,#00b8e6,#19d8ff);box-shadow:0 0 10px #19d8ff;border-radius:99px}
+.tx-kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}@media(min-width:700px){.tx-kpis{grid-template-columns:repeat(4,1fr)}}
+.tx-kpis .stat{flex-direction:column;align-items:flex-start;gap:2px;padding:14px}.tx-kpis .stat b{font-size:24px;color:#fff;text-shadow:0 0 14px rgba(0,212,255,.55)}.tx-kpis .stat span{color:var(--ink2);font-size:12.5px}
+.tx-bar{display:grid;grid-template-columns:minmax(80px,38%) 1fr 52px;gap:8px;align-items:center;margin:7px 0;font-size:13px}.tx-bar>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tx-bar>div{height:9px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}.tx-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#00b8e6,#19d8ff);box-shadow:0 0 10px rgba(0,212,255,.6)}.tx-bar i.bad{background:linear-gradient(90deg,#e11d48,#fb7185);box-shadow:0 0 10px rgba(244,63,94,.6)}.tx-bar b{text-align:right}
+.tx-chart{width:100%;height:auto;max-height:170px}
+.tx-pl{display:flex;gap:10px;align-items:center;padding:8px 4px;border-bottom:1px solid rgba(0,212,255,.1);cursor:pointer}.tx-pl:hover{background:rgba(0,212,255,.06)}
+.tx-slot .grow{display:flex;flex-direction:column;gap:2px}
+.alert.info{background:rgba(0,212,255,.1)!important;color:#cdeeff!important;border:1px solid rgba(0,212,255,.35)!important}.alert.ok{color:#8ff0c3!important}.alert.warn{color:#ffd98a!important}
 </style>
 </head>
 <body>
@@ -391,7 +417,7 @@ const I18N = {
 en: {
  app_name:'Teacher Portal', sign_in:'Sign in', sign_out:'Sign out', email:'Email', password:'Password', forgot:'Forgot password?', send_reset:'Send reset link', back_login:'Back to sign in',
  reset_sent:'If this email exists, a reset link has been sent.', login_sub:'Sign in with your teacher account', show:'Show', hide:'Hide',
- att_officer_note:'Attendance is taken by the school\'s attendance officer. You can view it here.', nav_home:'Home', nav_attendance:'Attendance', nav_marks:'Marks', nav_students:'Students',
+ att_officer_note:'Attendance is taken by the school\'s attendance officer. You can view it here.', nav_home:'Home', nav_tools:'Tools', nav_attendance:'Attendance', nav_marks:'Marks', nav_students:'Students',
  hello:'Hello, {name}', today:'Today', my_classes:'My classes', my_students:'My students', pending_att:'Attendance pending', assessments:'Assessments',
  my_assignments:'My classes & subjects', quick_actions:'Quick actions', take_attendance:'Take attendance', enter_marks:'Enter marks', done:'Done', pending:'Pending', not_taken:'Not taken yet',
  no_assign:'No classes have been assigned to you yet. Please ask the School Admin to assign your classes and subjects.',
@@ -419,7 +445,7 @@ en: {
 so: {
  app_name:'Albaabka Macallinka', sign_in:'Gal', sign_out:'Ka bax', email:'Iimaylka', password:'Erayga sirta ah', forgot:'Ma ilowday erayga sirta?', send_reset:'Dir xiriiriyaha cusboonaysiinta', back_login:'Ku noqo galitaanka',
  reset_sent:'Haddii iimaylkan jiro, xiriiriye cusboonaysiin ayaa lagu soo diray.', login_sub:'Ku gal akoonkaaga macallinka', show:'Muuji', hide:'Qari',
- att_officer_note:'Xaadirinta waxaa qaada masuulka xaadirinta dugsiga. Halkan waad arki kartaa.', nav_home:'Hoyga', nav_attendance:'Xaadiris', nav_marks:'Dhibco', nav_students:'Arday',
+ att_officer_note:'Xaadirinta waxaa qaada masuulka xaadirinta dugsiga. Halkan waad arki kartaa.', nav_home:'Hoyga', nav_tools:'Aaladaha', nav_attendance:'Xaadiris', nav_marks:'Dhibco', nav_students:'Arday',
  hello:'Salaan, {name}', today:'Maanta', my_classes:'Fasalladayda', my_students:'Ardaydayda', pending_att:'Xaadiris la sugayo', assessments:'Qiimeyn',
  my_assignments:'Fasalladayda & maaddooyinkayga', quick_actions:'Hawlo degdeg ah', take_attendance:'Qaad xaadiris', enter_marks:'Gali dhibco', done:'La dhammeeyay', pending:'La sugayo', not_taken:'Weli lama qaadin',
  no_assign:'Weli fasallo laguuma qoondeynin. Fadlan weydii Maamulaha Dugsiga inuu ku qoondeeyo fasalladaada iyo maaddooyinkaaga.',
@@ -656,14 +682,14 @@ const ROUTES = [{ id: 'home', icon: 'home', fn: async () => { await renderHome()
 function renderShell() {
   $('#boot').hidden = true; $('#auth').hidden = true; $('#app').hidden = false;
   $('#topbar').innerHTML = `<div class="brand">${schoolLogo(36)}<div style="min-width:0"><b>${esc(S.school.short_name || S.school.name)}</b><span>${esc(S.teacher.full_name)}</span></div></div>${langSwitch()}<button class="icon-btn" data-act="profile" aria-label="${t('profile')}"><span class="avatar">${esc(initials(S.teacher.full_name))}</span></button>`;
-  $('#tabbar').innerHTML = ROUTES.map(r => `<a href="#/${r.id}" data-route="${r.id}" class="${S.route === r.id ? 'on' : ''}">${ic(r.icon, 20)}<span>${t('nav_' + r.id)}</span></a>`).join('');
+  $('#tabbar').innerHTML = ROUTES.filter(r => !r.hide).map(r => `<a href="#/${r.id}" data-route="${r.id}" class="${S.route === r.id ? 'on' : ''}">${ic(r.icon, 20)}<span>${t('nav_' + r.id)}</span></a>`).join('');
 }
 function lockdown() { S.ready = false; S.user = null; S.teacher = null; S.school = null; S.perms = []; S.asg = []; S.students = []; S.enr = []; window.__dirty = false;
   ['#view', '#topbar', '#tabbar', '#modal-root'].forEach(x => { const e = $(x); if (e) e.innerHTML = ''; }); $('#app').hidden = true; }
 async function route() {
   if (!S.ready || !S.user) return;
   const h = (location.hash.replace(/^#\/?/, '') || 'home').split('/')[0]; const r = ROUTES.find(x => x.id === h) || ROUTES[0]; S.route = r.id;
-  $$('#tabbar a').forEach(a => a.classList.toggle('on', a.dataset.route === S.route));
+  $$('#tabbar a').forEach(a => a.classList.toggle('on', a.dataset.route === (r.parent || S.route)));
   window.scrollTo(0, 0); $('#view').innerHTML = skeleton(4);
   try { await r.fn(); } catch (e) { console.error(e); $('#view').innerHTML = errorBox(e, 'reroute'); }
 }
@@ -945,6 +971,406 @@ ACT['stu-view'] = async el => {
       <div class="section-title">${t('marks_summary')}</div>${rows.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t('subject')}</th><th>${t('assessments')}</th><th class="num">${t('score')}</th><th>${t('grade')}</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(nameOf(S.subjects, r.a.subject_id))}</td><td>${esc(r.a.name)}</td><td class="num">${r.sc}/${+r.a.max_marks}</td><td>${gradeBadge(r.p)}</td></tr>`).join('')}</tbody></table></div>` : `<div class="muted">${t('no_marks_yet')}</div>`}`;
   } catch (e) { $('#sv', m).innerHTML = `<div class="alert err">${esc(errMsg(e))}</div>`; }
 };
+
+/* =====================================================================
+   TEACHER TOOLS (added): timetable, planner, homework, behavior,
+   analytics, messages, materials, my work report.  Additive module.
+   ===================================================================== */
+const TXD = {
+  nav_tools: ['Tools', 'Aaladaha'], tx_back: ['Tools', 'Aaladaha'], tx_select: ['Select…', 'Dooro…'], tx_unit: ['Class & subject', 'Fasalka & maadada'], tx_none: ['Nothing here yet.', 'Wax halkan ma jiraan.'],
+  tx_save: ['Save', 'Kaydi'], tx_cancel: ['Cancel', 'Ka noqo'], tx_del: ['Delete', 'Tirtir'], tx_edit: ['Edit', 'Wax ka beddel'], tx_saved: ['Saved', 'Waa la kaydiyay'], tx_deleted: ['Deleted', 'Waa la tirtiray'],
+  tx_confirm_del: ['Delete this item? This cannot be undone.', 'Tirtir kan? Dib looma soo celin karo.'], tx_today: ['Today', 'Maanta'], tx_week: ['Week', 'Toddobaadka'], tx_all: ['All', 'Dhammaan'], tx_view: ['Open', 'Fur'],
+  tx_date: ['Date', 'Taariikh'], tx_title: ['Title', 'Cinwaan'], tx_class: ['Class', 'Fasal'], tx_subject: ['Subject', 'Maado'], tx_student: ['Student', 'Arday'], tx_students: ['Students', 'Ardayda'], tx_status: ['Status', 'Xaalad'],
+  tx_loaded_err: ['Could not load. Run SQL 23 first if you have not.', 'Lama soo rari karin. Hubi in SQL 23 la ordey.'],
+  hub_sub: ['Everything for your teaching in one place.', 'Wax kasta oo shaqadaada ah hal meel.'],
+  hub_tt: ['My Timetable', 'Jadwalkayga'], hub_tt_s: ['Daily & weekly lessons', 'Casharrada maalinta & toddobaadka'],
+  hub_lp: ['Lesson Planner', 'Qorshaha Casharka'], hub_lp_s: ['Plan & track lessons', 'Qor oo la soco casharrada'],
+  hub_hw: ['Homework', 'Shaqo-guri'], hub_hw_s: ['Assign, collect, grade', 'Bixi, ururi, qiimee'],
+  hub_bh: ['Behavior', 'Anshax'], hub_bh_s: ['Praise & discipline records', 'Sharaf & anshax-darro'],
+  hub_an: ['Performance', 'Natiijooyinka'], hub_an_s: ['Student & class analytics', 'Falanqaynta ardayda & fasalka'],
+  hub_ms: ['Messages', 'Fariimaha'], hub_ms_s: ['Announcements & inbox', 'Ogeysiisyo & fariimo'],
+  hub_mt: ['Materials', 'Agabka Waxbarashada'], hub_mt_s: ['Upload & share files', 'Soo geli faylasha'],
+  hub_rp: ['My Work Report', 'Warbixintayda'], hub_rp_s: ['Your activity, real numbers', 'Shaqadaada, tirooyin dhab ah'],
+  wd1: ['Monday', 'Isniin'], wd2: ['Tuesday', 'Talaado'], wd3: ['Wednesday', 'Arbaco'], wd4: ['Thursday', 'Khamiis'], wd5: ['Friday', 'Jimce'], wd6: ['Saturday', 'Sabti'], wd7: ['Sunday', 'Axad'],
+  tt_none_today: ['No lessons today.', 'Maanta cashar ma jiro.'], tt_room: ['Room', 'Qolka'], tt_next: ['Next lesson', 'Casharka xiga'], tt_now: ['Lesson now', 'Cashar hadda socda'], tt_in: ['in {n} min', '{n} daqiiqo kadib'],
+  tt_empty: ['Your timetable has not been set yet. The School Admin adds it.', 'Jadwalkaaga weli lama dhigin. Admin-ka dugsiga ayaa dhigaya.'], tt_lessons: ['{n} lessons', '{n} cashar'],
+  lp_new: ['New lesson plan', 'Qorshe cusub'], lp_topic: ['Topic', 'Mowduuc'], lp_subtopic: ['Subtopic', 'Mowduuc-hoosaad'], lp_obj: ['Learning objectives', 'Ujeedooyinka waxbarashada'], lp_notes: ['Lesson notes', 'Qoraallada casharka'],
+  lp_pending: ['Pending', 'Sugaya'], lp_done: ['Completed', 'La dhammeeyay'], lp_mark_done: ['Mark completed', 'Calaamadee dhammaaday'], lp_reopen: ['Mark pending', 'Ku celi sugaya'], lp_overdue: ['Overdue', 'Dhaafay'],
+  hw_new: ['New homework', 'Shaqo-guri cusub'], hw_instr: ['Instructions', 'Tilmaamo'], hw_due: ['Deadline', 'Taariikhda dhammaadka'], hw_max: ['Maximum marks', 'Dhibcaha ugu badan'], hw_submitted: ['Submitted', 'La keenay'],
+  hw_pending: ['Pending', 'Sugaya'], hw_late: ['Late', 'Daahay'], hw_graded: ['Graded', 'La qiimeeyay'], hw_score: ['Score', 'Dhibco'], hw_feedback: ['Feedback', 'Faallo'], hw_track: ['Completion', 'Dhammaystirka'],
+  hw_over: ['Past deadline', 'Waqtigii wuu dhamaaday'], hw_big: ['Score is above the maximum.', 'Dhibcuhu waxay ka badan yihiin ugu badnaanta.'], hw_open: ['Open & grade', 'Fur & qiimee'],
+  bh_new: ['New record', 'Diiwaan cusub'], bh_positive: ['Positive', 'Wanaag'], bh_incident: ['Incident', 'Dhacdo xun'], bh_reward: ['Reward', 'Abaal-marin'], bh_warning: ['Warning', 'Digniin'],
+  bh_kind: ['Type', 'Nooc'], bh_remarks: ['Teacher remarks', 'Faallooyinka macallinka'], bh_history: ['Behavior history', 'Taariikhda anshaxa'], bh_reviewed: ['Reviewed by admin', 'Admin-ku wuu eegay'], bh_new_s: ['Awaiting review', 'Sugaya hubin'],
+  bh_privacy: ['Private: only you and the School Admin can see these records.', 'Gaar: adiga iyo Admin-ka dugsiga ayaa arki kara diiwaannadan.'], bh_note: ['Admin note', 'Qoraalka admin-ka'], bh_filter: ['All types', 'Dhammaan noocyada'],
+  an_term: ['All terms', 'Dhammaan terms'], an_avg: ['Class average', 'Celceliska fasalka'], an_pass: ['Pass rate (≥50%)', 'Dhaafka (≥50%)'], an_best: ['Highest', 'Ugu sarreeya'], an_low: ['Lowest', 'Ugu hooseeya'],
+  an_top: ['High performers', 'Kuwa sare'], an_support: ['Need extra support', 'U baahan taageero'], an_subj: ['Subject averages', 'Celceliska maaddooyinka'], an_hist: ['Exam performance history', 'Taariikhda imtixaannada'],
+  an_rank: ['Student ranking', 'Kaalmaynta ardayda'], an_nodata: ['No marks entered yet for this class.', 'Dhibco weli lama gelin fasalkan.'], an_pick: ['Choose a class.', 'Dooro fasal.'], an_avg_s: ['Average', 'Celcelis'],
+  an_student: ['Student performance', 'Natiijada ardayga'], an_trend: ['Class average per exam (%)', 'Celceliska fasalka imtixaan kasta (%)'],
+  ms_ann: ['Announcements', 'Ogeysiisyo'], ms_inbox: ['Messages', 'Fariimo'], ms_compose: ['Message to School Admin', 'Fariin u dir Admin-ka'], ms_subject: ['Subject', 'Mawduuc'], ms_body: ['Message', 'Fariinta'],
+  ms_send: ['Send', 'Dir'], ms_sent: ['Message sent', 'Fariinta waa la diray'], ms_mark_all: ['Mark all read', 'Dhammaan akhri-ahaaw'], ms_unread: ['Unread', 'Aan la akhrin'], ms_important: ['Important', 'Muhiim'],
+  ms_from_admin: ['From School Admin', 'Laga helay Admin-ka'], ms_to_admin: ['To School Admin', 'Loo diray Admin-ka'], ms_read: ['Read', 'La akhriyay'], ms_unread_s: ['Unread', 'Aan la akhrin'],
+  k_announcement: ['Announcement', 'Ogeysiis'], k_notification: ['Notification', 'Ogaysiin'], k_reminder: ['Reminder', 'Xasuusin'],
+  mt_upload: ['Upload material', 'Soo geli agab'], mt_file: ['File (PDF, document, worksheet… max 20MB)', 'Fayl (PDF, dukumeenti, warqad… ugu badnaan 20MB)'], mt_desc: ['Description', 'Sharaxaad'], mt_big: ['File is larger than 20MB.', 'Faylku wuu ka weyn yahay 20MB.'],
+  mt_nofile: ['Choose a file first.', 'Marka hore dooro fayl.'], mt_download: ['Download', 'Soo deg'], mt_general: ['General', 'Guud'], mt_uploading: ['Uploading…', 'Waa la soo gelinayaa…'],
+  rp_title: ['My Work Report', 'Warbixintayda Shaqada'], rp_month: ['Month', 'Bil'], rp_this: ['This month', 'Bishan'], rp_total: ['Total', 'Wadarta'], rp_classes: ['Assigned classes', 'Fasallada loo xilsaaray'],
+  rp_subjects: ['Assigned subjects', 'Maaddooyinka loo xilsaaray'], rp_lp_done: ['Lessons completed', 'Casharro dhammaaday'], rp_lp_pend: ['Lessons pending', 'Casharro sugaya'], rp_exams: ['Exams created', 'Imtixaanno la sameeyay'],
+  rp_marks: ['Marks entered', 'Dhibco la geliyay'], rp_hw: ['Homework assigned', 'Shaqo-guri la bixiyay'], rp_hw_g: ['Submissions graded', 'Shaqooyin la qiimeeyay'], rp_att: ['Attendance sessions taken', 'Xaadiris la qaaday'],
+  rp_beh: ['Behavior records', 'Diiwaanno anshax'], rp_mat: ['Materials uploaded', 'Agab la soo geliyay'], rp_monthly: ['Monthly activity (last 6 months)', 'Hawlaha bil-bileed (6-dii bilood ee ugu dambeeyay)'],
+  rp_perf: ['Student performance by class', 'Natiijada ardayda fasal kasta'], rp_csv: ['Download CSV', 'Soo deg CSV'], rp_print: ['Print', 'Daabac'], rp_note: ['All numbers come from your real records in the system.', 'Tirooyinka oo dhan waa kuwa dhabta ah ee nidaamka.'],
+};
+for (const k in TXD) { I18N.en[k] = TXD[k][0]; I18N.so[k] = TXD[k][1]; }
+Object.assign(ICONS, {
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
+  chart: '<path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/>', clip: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
+  mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>', folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>', star: '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
+  file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>', upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/>',
+  eye: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>', report: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'
+});
+const TX = {};
+const xErr = (e, retry) => `<div class="card pad"><div class="alert err">${esc(errMsg(e))}</div><div class="muted small" style="margin-top:6px">${t('tx_loaded_err')}</div>${retry ? `<button class="btn" data-act="reroute" style="margin-top:8px">${t('retry')}</button>` : ''}</div>`;
+const xBack = () => `<a class="btn btn-sm btn-ghost" href="#/tools" style="margin-bottom:8px">${ic('back', 14)} ${t('tx_back')}</a>`;
+const hhmm = s => String(s || '').slice(0, 5);
+const toMin = s => { const [h, m] = String(s || '0:0').split(':'); return (+h || 0) * 60 + (+m || 0); };
+const nowMin = () => { const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'Africa/Addis_Ababa' })); return d.getHours() * 60 + d.getMinutes(); };
+const wdOf = ds => { const d = new Date(ds + 'T00:00:00Z').getUTCDay(); return d === 0 ? 7 : d; };
+const unitOpts = sel => optList(myUnits().map(u => ({ v: u.key, l: u.label })), sel, t('tx_select'));
+const unitOf = k => myUnits().find(u => u.key === k);
+const nl = s => esc(s).replace(/\n/g, '<br>');
+const myStudentsOf = u => studentsIn({ class_id: u.class_id, sections: u.sections || undefined });
+const fgrp = (label, html, cls = '') => `<div class="fg ${cls}"><label class="f">${esc(label)}</label>${html}</div>`;
+const delConfirm = () => confirmBox(t('tx_confirm_del'), t('tx_del'), true);
+const monthStart = ym => ym + '-01';
+const nextMonth = ym => { const [y, m] = ym.split('-').map(Number); return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`; };
+const addMonths = (ym, n) => { let [y, m] = ym.split('-').map(Number); m += n; while (m < 1) { m += 12; y--; } while (m > 12) { m -= 12; y++; } return `${y}-${String(m).padStart(2, '0')}`; };
+const cnt = async q => { const r = await q; if (r.error) throw r.error; return r.count || 0; };
+
+/* ---------------- HUB ---------------- */
+async function unreadCounts() {
+  const out = { ann: 0, msg: 0 };
+  try {
+    const [a, rd, m] = await Promise.all([
+      sb.from('announcements').select('id,expires_on').eq('school_id', S.school.id),
+      sb.from('announcement_reads').select('announcement_id').eq('school_id', S.school.id),
+      sb.from('school_messages').select('id', { count: 'exact', head: true }).eq('school_id', S.school.id).eq('recipient_id', S.user.id).is('read_at', null)]);
+    const seen = new Set((rd.data || []).map(x => x.announcement_id));
+    out.ann = (a.data || []).filter(x => !seen.has(x.id) && (!x.expires_on || x.expires_on >= S.today)).length; out.msg = m.count || 0;
+  } catch (e) { }
+  return out;
+}
+function nextLessonInfo(rows) {
+  const wd = wdOf(S.today), nm = nowMin(), td = rows.filter(r => r.weekday === wd).sort((a, b) => toMin(a.start_time) - toMin(b.start_time));
+  const cur = td.find(r => toMin(r.start_time) <= nm && nm < toMin(r.end_time)); if (cur) return { kind: 'now', r: cur };
+  const nx = td.find(r => toMin(r.start_time) > nm); return nx ? { kind: 'next', r: nx, mins: toMin(nx.start_time) - nm } : null;
+}
+const slotLabel = r => `${esc(nameOf(S.subjects, r.subject_id))} · ${esc(nameOf(S.classes, r.class_id))}${r.section_id ? ' – ' + esc(secName(r.section_id)) : ''}`;
+async function renderTools() {
+  let rows = [], un = { ann: 0, msg: 0 };
+  try { rows = ok(await sb.from('timetable_slots').select('*').eq('school_id', S.school.id).eq('teacher_id', S.teacher.id)).data || []; } catch (e) { }
+  un = await unreadCounts();
+  const nx = nextLessonInfo(rows);
+  const cards = [['timetable', 'clock', 'hub_tt', 'hub_tt_s', 0], ['planner', 'clip', 'hub_lp', 'hub_lp_s', 0], ['homework', 'book', 'hub_hw', 'hub_hw_s', 0], ['behavior', 'shield', 'hub_bh', 'hub_bh_s', 0],
+    ['analytics', 'chart', 'hub_an', 'hub_an_s', 0], ['messages', 'mail', 'hub_ms', 'hub_ms_s', un.ann + un.msg], ['materials', 'folder', 'hub_mt', 'hub_mt_s', 0], ['myreport', 'report', 'hub_rp', 'hub_rp_s', 0]];
+  $('#view').innerHTML = pageHead(t('nav_tools'), t('hub_sub')) +
+    (nx ? `<a class="tx-next" href="#/timetable">${ic('clock', 20)}<div><b>${nx.kind === 'now' ? t('tt_now') : t('tt_next') + ' · ' + t('tt_in', { n: nx.mins })}</b><span>${slotLabel(nx.r)} · ${hhmm(nx.r.start_time)}–${hhmm(nx.r.end_time)}${nx.r.room ? ' · ' + esc(nx.r.room) : ''}</span></div></a>` : '') +
+    `<div class="tx-grid">${cards.map(([id, i, ti, su, n]) => `<a class="tx-card" href="#/${id}"><span class="tx-ic">${ic(i, 24)}</span><b>${t(ti)}</b><small>${t(su)}</small>${n ? `<em class="tx-badge">${n}</em>` : ''}</a>`).join('')}</div>`;
+}
+
+/* ---------------- 1. TIMETABLE ---------------- */
+const TT = { tab: 'today', rows: [] };
+ACT['tt-tab'] = el => { TT.tab = el.dataset.id; drawTimetable(); };
+async function renderTimetable() {
+  $('#view').innerHTML = xBack() + pageHead(t('hub_tt'), t('hub_tt_s')) + '<div id="tt-body">' + skeleton(3) + '</div>';
+  try { TT.rows = ok(await sb.from('timetable_slots').select('*').eq('school_id', S.school.id).eq('teacher_id', S.teacher.id).order('start_time')).data || []; } catch (e) { $('#tt-body').innerHTML = xErr(e, true); return; }
+  drawTimetable();
+}
+function drawTimetable() {
+  const rows = TT.rows, wd = wdOf(S.today), nm = nowMin(), nx = nextLessonInfo(rows);
+  const card = (r, hl) => `<div class="tx-slot ${hl ? 'on' : ''}"><div class="tx-time"><b>${hhmm(r.start_time)}</b><span>${hhmm(r.end_time)}</span></div><div class="grow"><b>${esc(nameOf(S.subjects, r.subject_id))}</b><span class="muted small">${esc(nameOf(S.classes, r.class_id))}${r.section_id ? ' – ' + esc(secName(r.section_id)) : ''}${r.room ? ' · ' + t('tt_room') + ' ' + esc(r.room) : ''}</span></div></div>`;
+  const tabs = `<div class="subtabs">${['today', 'week'].map(k => `<button class="${TT.tab === k ? 'on' : ''}" data-act="tt-tab" data-id="${k}">${t('tx_' + k)}</button>`).join('')}</div>`;
+  let body;
+  if (!rows.length) body = `<div class="card">${emptyState(t('tt_empty'), 'clock')}</div>`;
+  else if (TT.tab === 'today') {
+    const td = rows.filter(r => r.weekday === wd).sort((a, b) => toMin(a.start_time) - toMin(b.start_time));
+    body = (nx ? `<div class="alert info">${ic('clock', 16)} <b>${nx.kind === 'now' ? t('tt_now') : t('tt_next') + ' · ' + t('tt_in', { n: nx.mins })}</b> — ${slotLabel(nx.r)} · ${hhmm(nx.r.start_time)}</div>` : '') +
+      `<div class="section-title">${t('wd' + wd)} · ${fmtDate(S.today)}</div>` + (td.length ? td.map(r => card(r, toMin(r.start_time) <= nm && nm < toMin(r.end_time))).join('') : `<div class="card">${emptyState(t('tt_none_today'), 'calendar')}</div>`);
+  } else {
+    body = [1, 2, 3, 4, 5, 6, 7].filter(d => d <= 5 || rows.some(r => r.weekday === d)).map(d => { const l = rows.filter(r => r.weekday === d).sort((a, b) => toMin(a.start_time) - toMin(b.start_time));
+      return `<div class="section-title ${d === wd ? 'tx-today' : ''}">${t('wd' + d)} · ${t('tt_lessons', { n: l.length })}</div>` + (l.length ? l.map(r => card(r, false)).join('') : `<div class="muted small" style="padding:0 4px 8px">—</div>`); }).join('');
+  }
+  $('#tt-body').innerHTML = tabs + body;
+}
+
+/* ---------------- 2. LESSON PLANNER ---------------- */
+const LP = { f: 'all', rows: [] };
+ACT['lp-f'] = el => { LP.f = el.dataset.id; drawPlanner(); };
+async function renderPlanner() {
+  $('#view').innerHTML = xBack() + pageHead(t('hub_lp'), t('hub_lp_s'), `<button class="btn btn-primary btn-sm" data-act="lp-new">${ic('plus', 14)} ${t('lp_new')}</button>`) + '<div id="lp-body">' + skeleton(3) + '</div>';
+  try { LP.rows = ok(await sb.from('lesson_plans').select('*').eq('school_id', S.school.id).eq('teacher_id', S.teacher.id).order('lesson_date', { ascending: false }).limit(300)).data || []; } catch (e) { $('#lp-body').innerHTML = xErr(e, true); return; }
+  drawPlanner();
+}
+function drawPlanner() {
+  const all = LP.rows, nDone = all.filter(x => x.status === 'completed').length, nPend = all.length - nDone;
+  const list = all.filter(x => LP.f === 'all' || x.status === LP.f);
+  $('#lp-body').innerHTML = `<div class="sumbar"><span class="pill b-blue">${t('tx_all')}: ${all.length}</span><span class="pill b-green">${t('lp_done')}: ${nDone}</span><span class="pill b-amber">${t('lp_pending')}: ${nPend}</span></div>
+    <div class="subtabs">${[['all', 'tx_all'], ['pending', 'lp_pending'], ['completed', 'lp_done']].map(([k, l]) => `<button class="${LP.f === k ? 'on' : ''}" data-act="lp-f" data-id="${k}">${t(l)}</button>`).join('')}</div>` +
+    (list.length ? list.map(x => { const over = x.status === 'pending' && x.lesson_date < S.today;
+      return `<div class="card pad tx-item"><div class="tx-row"><div class="grow"><b>${esc(x.topic)}</b>${x.subtopic ? `<div class="muted small">${esc(x.subtopic)}</div>` : ''}<div class="muted small">${esc(nameOf(S.subjects, x.subject_id))} · ${esc(nameOf(S.classes, x.class_id))} · ${fmtDate(x.lesson_date)}</div></div>
+        <span class="pill ${x.status === 'completed' ? 'b-green' : over ? 'b-red' : 'b-amber'}">${x.status === 'completed' ? t('lp_done') : over ? t('lp_overdue') : t('lp_pending')}</span></div>
+        ${x.objectives ? `<div class="small" style="margin-top:6px"><b>${t('lp_obj')}:</b><br>${nl(x.objectives)}</div>` : ''}${x.notes ? `<div class="small" style="margin-top:6px"><b>${t('lp_notes')}:</b><br>${nl(x.notes)}</div>` : ''}
+        <div class="tx-actions"><button class="btn btn-sm ${x.status === 'completed' ? '' : 'btn-primary'}" data-act="lp-toggle" data-id="${x.id}">${ic('check', 14)} ${x.status === 'completed' ? t('lp_reopen') : t('lp_mark_done')}</button><button class="btn btn-sm" data-act="lp-edit" data-id="${x.id}">${ic('edit', 14)}</button><button class="btn btn-sm btn-danger" data-act="lp-del" data-id="${x.id}">${ic('trash', 14)}</button></div></div>`; }).join('') : `<div class="card">${emptyState(t('tx_none'), 'clip')}</div>`);
+}
+function lpForm(x) {
+  const key = x ? x.class_id + '|' + x.subject_id : '';
+  const m = openModal(x ? t('tx_edit') : t('lp_new'), `<form id="lp-f">${fgrp(t('tx_unit'), `<select id="lp-u" required>${unitOpts(key)}</select>`)}${fgrp(t('tx_date'), `<input id="lp-d" type="date" required value="${esc(x?.lesson_date || S.today)}">`)}
+    ${fgrp(t('lp_topic'), `<input id="lp-t" type="text" required maxlength="200" value="${esc(x?.topic || '')}">`)}${fgrp(t('lp_subtopic'), `<input id="lp-s" type="text" maxlength="200" value="${esc(x?.subtopic || '')}">`)}
+    ${fgrp(t('lp_obj'), `<textarea id="lp-o" rows="3">${esc(x?.objectives || '')}</textarea>`)}${fgrp(t('lp_notes'), `<textarea id="lp-n" rows="3">${esc(x?.notes || '')}</textarea>`)}
+    <div class="modal-foot"><button type="button" class="btn" data-close2>${t('tx_cancel')}</button><button class="btn btn-primary" type="submit">${t('tx_save')}</button></div></form>`);
+  m.querySelector('[data-close2]').onclick = () => m.remove();
+  $('#lp-f', m).onsubmit = async ev => { ev.preventDefault(); const u = unitOf($('#lp-u', m).value); if (!u) return toast(t('tx_select'), 'error');
+    const row = { class_id: u.class_id, subject_id: u.subject_id, lesson_date: $('#lp-d', m).value, topic: $('#lp-t', m).value.trim(), subtopic: $('#lp-s', m).value.trim() || null, objectives: $('#lp-o', m).value.trim() || null, notes: $('#lp-n', m).value.trim() || null };
+    await withBusy($('[type=submit]', m), async () => { try { if (x) ok(await sb.from('lesson_plans').update({ ...row, updated_at: new Date().toISOString() }).eq('id', x.id)); else ok(await sb.from('lesson_plans').insert({ ...row, school_id: S.school.id, teacher_id: S.teacher.id }));
+      m.remove(); toast(t('tx_saved')); renderPlanner(); } catch (e) { handleErr(e); } }); };
+}
+ACT['lp-new'] = () => lpForm(null);
+ACT['lp-edit'] = el => lpForm(LP.rows.find(x => x.id === el.dataset.id));
+ACT['lp-toggle'] = async el => { const x = LP.rows.find(r => r.id === el.dataset.id), done = x.status !== 'completed';
+  await withBusy(el, async () => { ok(await sb.from('lesson_plans').update({ status: done ? 'completed' : 'pending', completed_at: done ? new Date().toISOString() : null, updated_at: new Date().toISOString() }).eq('id', x.id)); renderPlanner(); }); };
+ACT['lp-del'] = async el => { if (!await delConfirm()) return; ok(await sb.from('lesson_plans').delete().eq('id', el.dataset.id)); toast(t('tx_deleted')); renderPlanner(); };
+
+/* ---------------- 3. HOMEWORK ---------------- */
+const HW = { rows: [], subs: {} };
+async function renderHomework() {
+  $('#view').innerHTML = xBack() + pageHead(t('hub_hw'), t('hub_hw_s'), `<button class="btn btn-primary btn-sm" data-act="hw-new">${ic('plus', 14)} ${t('hw_new')}</button>`) + '<div id="hw-body">' + skeleton(3) + '</div>';
+  try {
+    HW.rows = ok(await sb.from('homework').select('*').eq('school_id', S.school.id).eq('teacher_id', S.teacher.id).order('due_date', { ascending: false }).limit(200)).data || [];
+    HW.subs = {}; for (const ids of chunk(HW.rows.map(h => h.id), 60)) (await fetchAll(() => sb.from('homework_submissions').select('homework_id,status,student_id').in('homework_id', ids).order('id'))).forEach(s => { (HW.subs[s.homework_id] ||= []).push(s); });
+  } catch (e) { $('#hw-body').innerHTML = xErr(e, true); return; }
+  $('#hw-body').innerHTML = HW.rows.length ? HW.rows.map(h => { const u = unitOf(h.class_id + '|' + h.subject_id), tot = u ? myStudentsOf(u).length : 0, ss = HW.subs[h.id] || [], done = ss.filter(s => s.status !== 'pending').length, gr = ss.filter(s => s.status === 'graded').length, over = h.due_date < S.today, p = tot ? Math.round(done / tot * 100) : 0;
+    return `<div class="card pad tx-item"><div class="tx-row"><div class="grow"><b>${esc(h.title)}</b><div class="muted small">${esc(nameOf(S.subjects, h.subject_id))} · ${esc(nameOf(S.classes, h.class_id))} · ${t('hw_due')}: ${fmtDate(h.due_date)}</div></div><span class="pill ${over ? 'b-red' : 'b-blue'}">${over ? t('hw_over') : fmtDate(h.due_date)}</span></div>
+      <div class="tx-meter"><i style="width:${p}%"></i></div><div class="sumbar" style="margin:6px 0 0"><span class="pill b-green">${t('hw_submitted')}: ${done}/${tot}</span><span class="pill b-amber">${t('hw_pending')}: ${Math.max(0, tot - done)}</span><span class="pill b-blue">${t('hw_graded')}: ${gr}</span></div>
+      <div class="tx-actions"><button class="btn btn-sm btn-primary" data-act="hw-open" data-id="${h.id}">${t('hw_open')}</button><button class="btn btn-sm" data-act="hw-edit" data-id="${h.id}">${ic('edit', 14)}</button><button class="btn btn-sm btn-danger" data-act="hw-del" data-id="${h.id}">${ic('trash', 14)}</button></div></div>`; }).join('') : `<div class="card">${emptyState(t('tx_none'), 'book')}</div>`;
+}
+function hwForm(h) {
+  const m = openModal(h ? t('tx_edit') : t('hw_new'), `<form id="hw-f">${fgrp(t('tx_unit'), `<select id="hw-u" required ${h ? 'disabled' : ''}>${unitOpts(h ? h.class_id + '|' + h.subject_id : '')}</select>`)}${fgrp(t('tx_title'), `<input id="hw-t" type="text" required maxlength="200" value="${esc(h?.title || '')}">`)}
+    ${fgrp(t('hw_instr'), `<textarea id="hw-i" rows="4">${esc(h?.instructions || '')}</textarea>`)}<div class="row2">${fgrp(t('hw_due'), `<input id="hw-d" type="date" required value="${esc(h?.due_date || addDays(S.today, 3))}">`)}${fgrp(t('hw_max'), `<input id="hw-m" type="number" min="1" step="0.5" required value="${esc(h?.max_marks ?? 10)}">`)}</div>
+    <div class="modal-foot"><button type="button" class="btn" data-close2>${t('tx_cancel')}</button><button class="btn btn-primary" type="submit">${t('tx_save')}</button></div></form>`);
+  m.querySelector('[data-close2]').onclick = () => m.remove();
+  $('#hw-f', m).onsubmit = async ev => { ev.preventDefault(); const u = h ? { class_id: h.class_id, subject_id: h.subject_id } : unitOf($('#hw-u', m).value); if (!u) return toast(t('tx_select'), 'error');
+    const row = { title: $('#hw-t', m).value.trim(), instructions: $('#hw-i', m).value.trim() || null, due_date: $('#hw-d', m).value, max_marks: num($('#hw-m', m).value) };
+    await withBusy($('[type=submit]', m), async () => { try { if (h) ok(await sb.from('homework').update(row).eq('id', h.id)); else ok(await sb.from('homework').insert({ ...row, class_id: u.class_id, subject_id: u.subject_id, school_id: S.school.id, teacher_id: S.teacher.id, assigned_on: S.today }));
+      m.remove(); toast(t('tx_saved')); renderHomework(); } catch (e) { handleErr(e); } }); };
+}
+ACT['hw-new'] = () => hwForm(null);
+ACT['hw-edit'] = el => hwForm(HW.rows.find(x => x.id === el.dataset.id));
+ACT['hw-del'] = async el => { if (!await delConfirm()) return; ok(await sb.from('homework').delete().eq('id', el.dataset.id)); toast(t('tx_deleted')); renderHomework(); };
+ACT['hw-open'] = async el => {
+  const h = HW.rows.find(x => x.id === el.dataset.id), u = unitOf(h.class_id + '|' + h.subject_id); if (!u) return;
+  const studs = myStudentsOf(u);
+  const m = openModal(h.title, `<div class="muted small" style="margin-bottom:8px">${esc(nameOf(S.subjects, h.subject_id))} · ${esc(nameOf(S.classes, h.class_id))} · ${t('hw_due')}: ${fmtDate(h.due_date)} · ${t('hw_max')}: ${+h.max_marks}</div>${h.instructions ? `<div class="alert info small">${nl(h.instructions)}</div>` : ''}<div id="hw-rows">${skeleton(3)}</div>`);
+  let ex = []; try { ex = ok(await sb.from('homework_submissions').select('*').eq('homework_id', h.id)).data || []; } catch (e) { $('#hw-rows', m).innerHTML = xErr(e); return; }
+  const em = Object.fromEntries(ex.map(x => [x.student_id, x]));
+  const stOpts = sel => ['pending', 'submitted', 'late', 'graded'].map(k => `<option value="${k}" ${sel === k ? 'selected' : ''}>${t('hw_' + k)}</option>`).join('');
+  $('#hw-rows', m).innerHTML = studs.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t('tx_student')}</th><th>${t('tx_status')}</th><th class="num">${t('hw_score')}</th><th>${t('hw_feedback')}</th></tr></thead><tbody>${studs.map(s => { const e = em[s.id] || {};
+    return `<tr data-sid="${s.id}"><td><b>${esc(s.full_name)}</b></td><td><select class="hw-st">${stOpts(e.status || 'pending')}</select></td><td class="num"><input class="hw-sc" type="number" min="0" max="${+h.max_marks}" step="0.5" style="width:70px" value="${e.score ?? ''}"></td><td><input class="hw-fb" type="text" maxlength="300" value="${esc(e.feedback || '')}" style="min-width:130px"></td></tr>`; }).join('')}</tbody></table></div>
+    <div class="modal-foot"><button class="btn" data-close2>${t('tx_cancel')}</button><button class="btn btn-primary" id="hw-save">${t('tx_save')}</button></div>` : emptyState(t('tx_none'), 'users');
+  const c2 = m.querySelector('[data-close2]'); if (c2) c2.onclick = () => m.remove();
+  const sv = $('#hw-save', m); if (sv) sv.onclick = () => withBusy(sv, async () => { try {
+    const rows = []; let bad = false;
+    $$('tr[data-sid]', m).forEach(tr => { const sid = tr.dataset.sid, old = em[sid]; let st = $('.hw-st', tr).value; const scs = $('.hw-sc', tr).value, fb = $('.hw-fb', tr).value.trim(); const sc = scs === '' ? null : num(scs);
+      if (sc != null && sc > +h.max_marks) { bad = true; tr.style.outline = '1px solid #f43f5e'; return; }
+      if (sc != null && st !== 'graded') st = 'graded'; if (!old && st === 'pending' && sc == null && !fb) return;
+      const now = new Date().toISOString(); rows.push({ homework_id: h.id, school_id: S.school.id, student_id: sid, status: st, score: sc, feedback: fb || null, submitted_at: st === 'pending' ? null : (old?.submitted_at || now), graded_at: st === 'graded' ? (old?.graded_at || now) : null }); });
+    if (bad) return toast(t('hw_big'), 'error');
+    if (rows.length) ok(await sb.from('homework_submissions').upsert(rows, { onConflict: 'homework_id,student_id' }));
+    m.remove(); toast(t('tx_saved')); renderHomework(); } catch (e) { handleErr(e); } });
+};
+
+/* ---------------- 4. BEHAVIOR ---------------- */
+const BH = { rows: [], kind: '', q: '' };
+const BHC = { positive: 'b-green', reward: 'b-blue', warning: 'b-amber', incident: 'b-red' };
+async function renderBehavior() {
+  $('#view').innerHTML = xBack() + pageHead(t('hub_bh'), t('hub_bh_s'), `<button class="btn btn-primary btn-sm" data-act="bh-new">${ic('plus', 14)} ${t('bh_new')}</button>`) + `<div class="alert info small">${ic('lock', 14)} ${t('bh_privacy')}</div>
+    <div class="row2 gap"><input id="bh-q" type="text" placeholder="${esc(t('search'))}" value="${esc(BH.q)}"><select id="bh-k">${optList(['positive', 'reward', 'warning', 'incident'].map(k => ({ v: k, l: t('bh_' + k) })), BH.kind, t('bh_filter'))}</select></div><div id="bh-body">${skeleton(3)}</div>`;
+  try { BH.rows = ok(await sb.from('behavior_records').select('*').eq('school_id', S.school.id).eq('recorded_by', S.user.id).order('occurred_on', { ascending: false }).order('created_at', { ascending: false }).limit(300)).data || []; } catch (e) { $('#bh-body').innerHTML = xErr(e, true); return; }
+  $('#bh-q').oninput = e => { BH.q = e.target.value; drawBehavior(); }; $('#bh-k').onchange = e => { BH.kind = e.target.value; drawBehavior(); }; drawBehavior();
+}
+function drawBehavior() {
+  const sm = stuMap(), q = BH.q.trim().toLowerCase();
+  const list = BH.rows.filter(r => (!BH.kind || r.kind === BH.kind) && (!q || (sm[r.student_id]?.full_name || '').toLowerCase().includes(q) || r.title.toLowerCase().includes(q)));
+  $('#bh-body').innerHTML = list.length ? list.map(r => `<div class="card pad tx-item"><div class="tx-row"><div class="grow"><b>${esc(sm[r.student_id]?.full_name || '—')}</b><div class="muted small">${fmtDate(r.occurred_on)}</div></div><span class="pill ${BHC[r.kind]}">${t('bh_' + r.kind)}</span></div>
+    <div style="margin-top:4px"><b>${esc(r.title)}</b></div>${r.remarks ? `<div class="small">${nl(r.remarks)}</div>` : ''}
+    ${r.review_status === 'reviewed' ? `<div class="alert ok small" style="margin-top:6px">${ic('check', 14)} ${t('bh_reviewed')}${r.review_note ? ': ' + esc(r.review_note) : ''}</div>` : `<div class="tx-actions"><span class="muted small grow">${t('bh_new_s')}</span><button class="btn btn-sm" data-act="bh-edit" data-id="${r.id}">${ic('edit', 14)}</button><button class="btn btn-sm btn-danger" data-act="bh-del" data-id="${r.id}">${ic('trash', 14)}</button></div>`}</div>`).join('') : `<div class="card">${emptyState(t('tx_none'), 'shield')}</div>`;
+}
+function bhForm(r) {
+  const studs = studentsIn({});
+  const m = openModal(r ? t('tx_edit') : t('bh_new'), `<form id="bh-f">${fgrp(t('tx_student'), `<select id="bh-s" required ${r ? 'disabled' : ''}>${optList(studs.map(s => ({ v: s.id, l: `${s.full_name} (${nameOf(S.classes, s.class_id)})` })), r?.student_id, t('tx_select'))}</select>`)}
+    ${fgrp(t('bh_kind'), `<select id="bh-kk">${optList(['positive', 'reward', 'warning', 'incident'].map(k => ({ v: k, l: t('bh_' + k) })), r?.kind || 'positive')}</select>`)}${fgrp(t('tx_title'), `<input id="bh-t" type="text" required maxlength="200" value="${esc(r?.title || '')}">`)}
+    ${fgrp(t('bh_remarks'), `<textarea id="bh-r" rows="3">${esc(r?.remarks || '')}</textarea>`)}${fgrp(t('tx_date'), `<input id="bh-d" type="date" required value="${esc(r?.occurred_on || S.today)}">`)}
+    <div class="modal-foot"><button type="button" class="btn" data-close2>${t('tx_cancel')}</button><button class="btn btn-primary" type="submit">${t('tx_save')}</button></div></form>`);
+  m.querySelector('[data-close2]').onclick = () => m.remove();
+  $('#bh-f', m).onsubmit = async ev => { ev.preventDefault(); const row = { kind: $('#bh-kk', m).value, title: $('#bh-t', m).value.trim(), remarks: $('#bh-r', m).value.trim() || null, occurred_on: $('#bh-d', m).value };
+    await withBusy($('[type=submit]', m), async () => { try { if (r) ok(await sb.from('behavior_records').update(row).eq('id', r.id)); else ok(await sb.from('behavior_records').insert({ ...row, school_id: S.school.id, student_id: $('#bh-s', m).value, teacher_id: S.teacher.id, recorded_by: S.user.id }));
+      m.remove(); toast(t('tx_saved')); renderBehavior(); } catch (e) { handleErr(e); } }); };
+}
+ACT['bh-new'] = () => bhForm(null);
+ACT['bh-edit'] = el => bhForm(BH.rows.find(x => x.id === el.dataset.id));
+ACT['bh-del'] = async el => { if (!await delConfirm()) return; ok(await sb.from('behavior_records').delete().eq('id', el.dataset.id)); toast(t('tx_deleted')); renderBehavior(); };
+
+/* ---------------- 5. PERFORMANCE ANALYTICS ---------------- */
+const AN = { cls: '', term: '' };
+async function classData(classId, termId) {
+  const tids = termId ? [termId] : termsOfYear().map(x => x.id);
+  let ass = []; if (tids.length) ass = ok(await sb.from('assessments').select('id,name,subject_id,max_marks,exam_date,term_id').eq('school_id', S.school.id).eq('class_id', classId).in('term_id', tids).order('exam_date', { nullsFirst: false })).data || [];
+  const aMap = Object.fromEntries(ass.map(a => [a.id, a]));
+  let marks = []; for (const ids of chunk(ass.map(a => a.id), 60)) marks = marks.concat(await fetchAll(() => sb.from('marks').select('student_id,assessment_id,score').in('assessment_id', ids).order('id')));
+  const studs = studentsIn({ class_id: classId }), sIds = new Set(studs.map(s => s.id)); marks = marks.filter(m => sIds.has(m.student_id) && aMap[m.assessment_id]);
+  const per = {}; studs.forEach(s => { per[s.id] = { s, subj: {}, ex: [] }; });
+  const aStat = {};
+  marks.forEach(m => { const a = aMap[m.assessment_id], p = per[m.student_id]; const sj = p.subj[a.subject_id] ||= { sc: 0, mx: 0 }; sj.sc += +m.score; sj.mx += +a.max_marks; p.ex.push({ a, pct: +m.score / +a.max_marks * 100 });
+    const st = aStat[a.id] ||= { a, sum: 0, n: 0 }; st.sum += +m.score / +a.max_marks * 100; st.n++; });
+  const rows = studs.map(s => { const p = per[s.id], ps = Object.entries(p.subj).filter(([, v]) => v.mx > 0).map(([k, v]) => [k, v.sc / v.mx * 100]); return { s, subj: Object.fromEntries(ps), avg: ps.length ? ps.reduce((a, b) => a + b[1], 0) / ps.length : null, ex: p.ex }; });
+  const ranked = rows.filter(r => r.avg != null).sort((a, b) => b.avg - a.avg); ranked.forEach((r, i) => r.rank = i + 1);
+  const subjAvg = {}; ranked.forEach(r => Object.entries(r.subj).forEach(([k, v]) => { (subjAvg[k] ||= []).push(v); }));
+  const hist = Object.values(aStat).map(x => ({ a: x.a, avg: x.sum / x.n })).sort((a, b) => String(a.a.exam_date || '').localeCompare(String(b.a.exam_date || '')));
+  return { rows, ranked, subjAvg: Object.entries(subjAvg).map(([k, v]) => ({ id: k, avg: v.reduce((a, b) => a + b, 0) / v.length })).sort((a, b) => b.avg - a.avg), hist, nAss: ass.length };
+}
+const barRow = (label, v, tone) => `<div class="tx-bar"><span>${esc(label)}</span><div><i class="${tone || ''}" style="width:${Math.max(2, Math.min(100, v))}%"></i></div><b>${r1(v)}%</b></div>`;
+function lineChart(pts) {
+  if (pts.length < 2) return ''; const W = 320, H = 120, pad = 18, xs = i => pad + i * (W - 2 * pad) / (pts.length - 1), ys = v => H - pad - (Math.max(0, Math.min(100, v)) / 100) * (H - 2 * pad);
+  return `<svg viewBox="0 0 ${W} ${H}" class="tx-chart" role="img"><line x1="${pad}" y1="${ys(50)}" x2="${W - pad}" y2="${ys(50)}" stroke="rgba(0,212,255,.25)" stroke-dasharray="3 3"/><polyline fill="none" stroke="#19d8ff" stroke-width="2.5" points="${pts.map((p, i) => xs(i) + ',' + ys(p.v)).join(' ')}"/>${pts.map((p, i) => `<circle cx="${xs(i)}" cy="${ys(p.v)}" r="3.5" fill="#19d8ff"/><text x="${xs(i)}" y="${ys(p.v) - 7}" font-size="9" fill="#9fb4d3" text-anchor="middle">${Math.round(p.v)}</text>`).join('')}</svg>`;
+}
+async function renderAnalytics() {
+  const classes = [...new Set(S.asg.map(a => a.class_id))].map(id => ({ v: id, l: nameOf(S.classes, id) })).sort((a, b) => a.l.localeCompare(b.l));
+  if (!AN.cls || !classes.some(c => c.v === AN.cls)) AN.cls = classes[0]?.v || '';
+  $('#view').innerHTML = xBack() + pageHead(t('hub_an'), t('hub_an_s')) + `<div class="row2 gap"><select id="an-c">${optList(classes, AN.cls, t('tx_select'))}</select><select id="an-t">${optList(termsOfYear().map(x => ({ v: x.id, l: x.name })), AN.term, t('an_term'))}</select></div><div id="an-body">${skeleton(4)}</div>`;
+  $('#an-c').onchange = e => { AN.cls = e.target.value; drawAnalytics(); }; $('#an-t').onchange = e => { AN.term = e.target.value; drawAnalytics(); }; drawAnalytics();
+}
+async function drawAnalytics() {
+  const box = $('#an-body'); if (!box) return; if (!AN.cls) { box.innerHTML = `<div class="card">${emptyState(t('an_pick'), 'chart')}</div>`; return; } box.innerHTML = skeleton(4);
+  let d; try { d = await classData(AN.cls, AN.term); } catch (e) { box.innerHTML = xErr(e); return; }
+  TX.an = d; if (!d.ranked.length) { box.innerHTML = `<div class="card">${emptyState(t('an_nodata'), 'chart')}</div>`; return; }
+  const avgs = d.ranked.map(r => r.avg), cavg = avgs.reduce((a, b) => a + b, 0) / avgs.length, pass = avgs.filter(v => v >= 50).length / avgs.length * 100;
+  const top = d.ranked.filter(r => r.avg >= 80).slice(0, 5), topL = top.length ? top : d.ranked.slice(0, 3), sup = d.ranked.filter(r => r.avg < 50).slice().reverse();
+  const pl = r => `<div class="tx-pl" data-act="an-stu" data-id="${r.s.id}"><span class="avatar">${esc(initials(r.s.full_name))}</span><span class="grow">${esc(r.s.full_name)}</span><b>${r1(r.avg)}%</b></div>`;
+  box.innerHTML = `<div class="tx-kpis"><div class="stat"><b>${r1(cavg)}%</b><span>${t('an_avg')}</span></div><div class="stat"><b>${r1(pass)}%</b><span>${t('an_pass')}</span></div><div class="stat"><b>${r1(Math.max(...avgs))}%</b><span>${t('an_best')}</span></div><div class="stat"><b>${r1(Math.min(...avgs))}%</b><span>${t('an_low')}</span></div></div>
+    <div class="card pad"><div class="section-title" style="margin-top:0">${t('an_subj')}</div>${d.subjAvg.map(x => barRow(nameOf(S.subjects, x.id), x.avg, x.avg < 50 ? 'bad' : '')).join('')}</div>
+    <div class="card pad"><div class="section-title" style="margin-top:0">${t('an_hist')}</div>${lineChart(d.hist.map(h => ({ v: h.avg })))}<div class="muted small" style="margin:2px 0 6px">${t('an_trend')}</div>${d.hist.map(h => barRow(`${h.a.name} · ${nameOf(S.subjects, h.a.subject_id)}`, h.avg, h.avg < 50 ? 'bad' : '')).join('')}</div>
+    <div class="row2 gap" style="align-items:start"><div class="card pad"><div class="section-title" style="margin-top:0">${ic('star', 15)} ${t('an_top')}</div>${topL.map(pl).join('')}</div><div class="card pad"><div class="section-title" style="margin-top:0">${ic('shield', 15)} ${t('an_support')}</div>${sup.length ? sup.map(pl).join('') : `<div class="muted small">—</div>`}</div></div>
+    <div class="card pad"><div class="section-title" style="margin-top:0">${t('an_rank')}</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>#</th><th>${t('tx_student')}</th><th class="num">${t('an_avg_s')}</th><th>${t('grade')}</th></tr></thead><tbody>${d.ranked.map(r => `<tr data-act="an-stu" data-id="${r.s.id}" style="cursor:pointer"><td>${r.rank}</td><td><b>${esc(r.s.full_name)}</b></td><td class="num">${r1(r.avg)}%</td><td>${gradeBadge(r.avg)}</td></tr>`).join('')}</tbody></table></div></div>`;
+}
+ACT['an-stu'] = el => { const r = TX.an?.rows.find(x => x.s.id === el.dataset.id); if (!r) return;
+  openModal(r.s.full_name, `<div class="muted small" style="margin-bottom:8px">${esc(r.s.admission_no)} · ${esc(nameOf(S.classes, r.s.class_id))}</div><div class="section-title" style="margin-top:0">${t('an_subj')}</div>${Object.entries(r.subj).map(([k, v]) => barRow(nameOf(S.subjects, k), v, v < 50 ? 'bad' : '')).join('') || `<div class="muted">—</div>`}
+    <div class="section-title">${t('an_hist')}</div>${lineChart(r.ex.slice().sort((a, b) => String(a.a.exam_date || '').localeCompare(String(b.a.exam_date || ''))).map(x => ({ v: x.pct })))}${r.ex.slice().sort((a, b) => String(b.a.exam_date || '').localeCompare(String(a.a.exam_date || ''))).map(x => barRow(`${x.a.name} · ${nameOf(S.subjects, x.a.subject_id)}`, x.pct, x.pct < 50 ? 'bad' : '')).join('')}`); };
+
+/* ---------------- 6. MESSAGES & ANNOUNCEMENTS ---------------- */
+const MS = { tab: 'ann', ann: [], reads: new Set(), msgs: [], open: null };
+ACT['ms-tab'] = el => { MS.tab = el.dataset.id; drawMessages(); };
+async function renderMessages() {
+  $('#view').innerHTML = xBack() + pageHead(t('hub_ms'), t('hub_ms_s'), `<button class="btn btn-primary btn-sm" data-act="ms-new">${ic('plus', 14)} ${t('ms_compose')}</button>`) + '<div id="ms-body">' + skeleton(3) + '</div>';
+  try {
+    const [a, r, m] = await Promise.all([sb.from('announcements').select('*').eq('school_id', S.school.id).order('created_at', { ascending: false }).limit(100), sb.from('announcement_reads').select('announcement_id').eq('school_id', S.school.id),
+      sb.from('school_messages').select('*').eq('school_id', S.school.id).order('created_at', { ascending: false }).limit(100)]); [a, r, m].forEach(ok);
+    MS.ann = (a.data || []).filter(x => !x.expires_on || x.expires_on >= S.today); MS.reads = new Set((r.data || []).map(x => x.announcement_id)); MS.msgs = m.data || [];
+  } catch (e) { $('#ms-body').innerHTML = xErr(e, true); return; }
+  drawMessages();
+}
+function drawMessages() {
+  const uA = MS.ann.filter(x => !MS.reads.has(x.id)).length, uM = MS.msgs.filter(x => x.recipient_id === S.user.id && !x.read_at).length;
+  const tabs = `<div class="subtabs"><button class="${MS.tab === 'ann' ? 'on' : ''}" data-act="ms-tab" data-id="ann">${t('ms_ann')}${uA ? ` <em class="tx-badge s">${uA}</em>` : ''}</button><button class="${MS.tab === 'msg' ? 'on' : ''}" data-act="ms-tab" data-id="msg">${t('ms_inbox')}${uM ? ` <em class="tx-badge s">${uM}</em>` : ''}</button></div>`;
+  let body;
+  if (MS.tab === 'ann') body = (uA ? `<button class="btn btn-sm" data-act="ms-readall" style="margin-bottom:8px">${ic('check', 14)} ${t('ms_mark_all')}</button>` : '') + (MS.ann.length ? MS.ann.map(x => { const un = !MS.reads.has(x.id), op = MS.open === x.id;
+    return `<div class="card pad tx-item ${un ? 'unread' : ''}" data-act="ms-ann" data-id="${x.id}" style="cursor:pointer"><div class="tx-row"><div class="grow"><b>${un ? '<i class="tx-dot"></i>' : ''}${esc(x.title)}</b><div class="muted small">${t('k_' + x.kind)} · ${fmtDate(String(x.created_at).slice(0, 10))}</div></div>${x.priority === 'important' ? `<span class="pill b-red">${t('ms_important')}</span>` : ''}</div>${op || !x.body ? '' : `<div class="muted small" style="margin-top:4px">${esc(String(x.body).slice(0, 90))}${x.body.length > 90 ? '…' : ''}</div>`}${op && x.body ? `<div style="margin-top:8px">${nl(x.body)}</div>` : ''}</div>`; }).join('') : `<div class="card">${emptyState(t('tx_none'), 'bell')}</div>`);
+  else body = MS.msgs.length ? MS.msgs.map(x => { const mine = x.sender_id === S.user.id, un = !mine && !x.read_at, op = MS.open === x.id;
+    return `<div class="card pad tx-item ${un ? 'unread' : ''}" data-act="ms-msg" data-id="${x.id}" style="cursor:pointer"><div class="tx-row"><div class="grow"><b>${un ? '<i class="tx-dot"></i>' : ''}${esc(x.subject)}</b><div class="muted small">${mine ? t('ms_to_admin') : t('ms_from_admin')} · ${fmtDate(String(x.created_at).slice(0, 10))}</div></div><span class="pill ${mine ? 'b-blue' : un ? 'b-amber' : 'b-green'}">${mine ? '↑' : un ? t('ms_unread_s') : t('ms_read')}</span></div>${op ? `<div style="margin-top:8px">${nl(x.body)}</div>` : ''}</div>`; }).join('') : `<div class="card">${emptyState(t('tx_none'), 'mail')}</div>`;
+  $('#ms-body').innerHTML = tabs + body;
+}
+ACT['ms-ann'] = async el => { const id = el.dataset.id; MS.open = MS.open === id ? null : id;
+  if (!MS.reads.has(id)) { MS.reads.add(id); try { ok(await sb.from('announcement_reads').upsert({ announcement_id: id, school_id: S.school.id, user_id: S.user.id }, { onConflict: 'announcement_id,user_id', ignoreDuplicates: true })); } catch (e) { MS.reads.delete(id); handleErr(e); } }
+  drawMessages(); };
+ACT['ms-readall'] = async () => { const rows = MS.ann.filter(x => !MS.reads.has(x.id)).map(x => ({ announcement_id: x.id, school_id: S.school.id, user_id: S.user.id })); if (!rows.length) return;
+  ok(await sb.from('announcement_reads').upsert(rows, { onConflict: 'announcement_id,user_id', ignoreDuplicates: true })); rows.forEach(r => MS.reads.add(r.announcement_id)); drawMessages(); };
+ACT['ms-msg'] = async el => { const id = el.dataset.id, x = MS.msgs.find(r => r.id === id); MS.open = MS.open === id ? null : id;
+  if (x && x.recipient_id === S.user.id && !x.read_at) { x.read_at = new Date().toISOString(); try { ok(await sb.from('school_messages').update({ read_at: x.read_at }).eq('id', id)); } catch (e) { x.read_at = null; handleErr(e); } }
+  drawMessages(); };
+ACT['ms-new'] = () => { const m = openModal(t('ms_compose'), `<form id="ms-f">${fgrp(t('ms_subject'), `<input id="ms-s" type="text" required maxlength="200">`)}${fgrp(t('ms_body'), `<textarea id="ms-b" rows="5" required></textarea>`)}
+    <div class="modal-foot"><button type="button" class="btn" data-close2>${t('tx_cancel')}</button><button class="btn btn-primary" type="submit">${t('ms_send')}</button></div></form>`);
+  m.querySelector('[data-close2]').onclick = () => m.remove();
+  $('#ms-f', m).onsubmit = async ev => { ev.preventDefault(); await withBusy($('[type=submit]', m), async () => { try { ok(await sb.from('school_messages').insert({ school_id: S.school.id, sender_id: S.user.id, recipient_id: null, subject: $('#ms-s', m).value.trim(), body: $('#ms-b', m).value.trim() }));
+    m.remove(); toast(t('ms_sent')); MS.tab = 'msg'; renderMessages(); } catch (e) { handleErr(e); } }); }; };
+
+/* ---------------- 7. TEACHING MATERIALS ---------------- */
+const MT = { rows: [], f: '' };
+async function renderMaterials() {
+  $('#view').innerHTML = xBack() + pageHead(t('hub_mt'), t('hub_mt_s'), `<button class="btn btn-primary btn-sm" data-act="mt-new">${ic('upload', 14)} ${t('mt_upload')}</button>`) + `<div class="row2 gap"><select id="mt-f">${optList(myUnits().map(u => ({ v: u.key, l: u.label })), MT.f, t('tx_all'))}</select></div><div id="mt-body">${skeleton(3)}</div>`;
+  try { MT.rows = ok(await sb.from('teaching_materials').select('*').eq('school_id', S.school.id).eq('teacher_id', S.teacher.id).order('created_at', { ascending: false }).limit(300)).data || []; } catch (e) { $('#mt-body').innerHTML = xErr(e, true); return; }
+  $('#mt-f').onchange = e => { MT.f = e.target.value; drawMaterials(); }; drawMaterials();
+}
+const fsize = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+function drawMaterials() {
+  const list = MT.rows.filter(r => !MT.f || (r.class_id + '|' + r.subject_id) === MT.f);
+  $('#mt-body').innerHTML = list.length ? list.map(r => `<div class="card pad tx-item"><div class="tx-row"><span class="tx-ic sm">${ic('file', 20)}</span><div class="grow"><b>${esc(r.title)}</b><div class="muted small">${r.class_id ? esc(nameOf(S.classes, r.class_id)) + ' · ' + esc(nameOf(S.subjects, r.subject_id)) : t('mt_general')} · ${esc(r.file_name || '')}${r.size_bytes ? ' · ' + fsize(r.size_bytes) : ''} · ${fmtDate(String(r.created_at).slice(0, 10))}</div>${r.description ? `<div class="small">${nl(r.description)}</div>` : ''}</div></div>
+    <div class="tx-actions"><button class="btn btn-sm btn-primary" data-act="mt-dl" data-id="${r.id}">${ic('download', 14)} ${t('mt_download')}</button><button class="btn btn-sm btn-danger" data-act="mt-del" data-id="${r.id}">${ic('trash', 14)}</button></div></div>`).join('') : `<div class="card">${emptyState(t('tx_none'), 'folder')}</div>`;
+}
+ACT['mt-new'] = () => { const m = openModal(t('mt_upload'), `<form id="mt-fm">${fgrp(t('tx_title'), `<input id="mt-t" type="text" required maxlength="200">`)}${fgrp(t('tx_unit'), `<select id="mt-u">${unitOpts('')}</select>`)}${fgrp(t('mt_desc'), `<textarea id="mt-d" rows="2"></textarea>`)}${fgrp(t('mt_file'), `<input id="mt-file" type="file" required>`)}
+    <div class="modal-foot"><button type="button" class="btn" data-close2>${t('tx_cancel')}</button><button class="btn btn-primary" type="submit">${ic('upload', 14)} ${t('mt_upload')}</button></div></form>`);
+  m.querySelector('[data-close2]').onclick = () => m.remove();
+  $('#mt-fm', m).onsubmit = async ev => { ev.preventDefault(); const f = $('#mt-file', m).files[0]; if (!f) return toast(t('mt_nofile'), 'error'); if (f.size > 20 * 1048576) return toast(t('mt_big'), 'error');
+    const u = unitOf($('#mt-u', m).value), safe = f.name.replace(/[^A-Za-z0-9._-]+/g, '_').slice(-90), path = `${S.school.id}/${S.teacher.id}/${Date.now()}_${safe}`;
+    await withBusy($('[type=submit]', m), async () => { let up = false; try {
+      ok(await sb.storage.from('teaching-materials').upload(path, f, { contentType: f.type || 'application/octet-stream', upsert: false })); up = true;
+      ok(await sb.from('teaching_materials').insert({ school_id: S.school.id, teacher_id: S.teacher.id, class_id: u?.class_id || null, subject_id: u?.subject_id || null, title: $('#mt-t', m).value.trim(), description: $('#mt-d', m).value.trim() || null, file_path: path, file_name: f.name, mime_type: f.type || null, size_bytes: f.size }));
+      m.remove(); toast(t('tx_saved')); renderMaterials(); } catch (e) { if (up) { try { await sb.storage.from('teaching-materials').remove([path]); } catch (x) { } } handleErr(e); } }); }; };
+ACT['mt-dl'] = async el => { const r = MT.rows.find(x => x.id === el.dataset.id); const { data, error } = await sb.storage.from('teaching-materials').createSignedUrl(r.file_path, 120, { download: r.file_name || true }); if (error) throw error;
+  const a = document.createElement('a'); a.href = data.signedUrl; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); };
+ACT['mt-del'] = async el => { if (!await delConfirm()) return; const r = MT.rows.find(x => x.id === el.dataset.id);
+  try { await sb.storage.from('teaching-materials').remove([r.file_path]); } catch (e) { } ok(await sb.from('teaching_materials').delete().eq('id', r.id)); toast(t('tx_deleted')); renderMaterials(); };
+
+/* ---------------- 8. MY WORK REPORT ---------------- */
+const RP = { ym: '' };
+async function reportMetrics(fromD, toD) {
+  const sid = S.school.id, uid = S.user.id, tid = S.teacher.id, ts = d => d + 'T00:00:00', rng = (q, col) => { let x = q; if (fromD) x = x.gte(col, col.endsWith('_at') ? ts(fromD) : fromD); if (toD) x = x.lt(col, col.endsWith('_at') ? ts(toD) : toD); return x; };
+  const H = { count: 'exact', head: true };
+  const [lpd, lpp, ex, mk, hw, hwg, at, bh, mt] = await Promise.all([
+    cnt(rng(sb.from('lesson_plans').select('id', H).eq('school_id', sid).eq('teacher_id', tid).eq('status', 'completed'), 'completed_at')),
+    cnt(rng(sb.from('lesson_plans').select('id', H).eq('school_id', sid).eq('teacher_id', tid).eq('status', 'pending'), 'lesson_date')),
+    cnt(rng(sb.from('assessments').select('id', H).eq('school_id', sid).eq('created_by', uid), 'created_at')),
+    cnt(rng(sb.from('marks').select('id', H).eq('school_id', sid).eq('entered_by', uid), 'created_at')),
+    cnt(rng(sb.from('homework').select('id', H).eq('school_id', sid).eq('teacher_id', tid), 'created_at')),
+    cnt(rng(sb.from('homework_submissions').select('id', H).eq('school_id', sid).eq('status', 'graded'), 'graded_at')),
+    cnt(rng(sb.from('attendance_sessions').select('id', H).eq('school_id', sid).eq('taken_by', uid), 'session_date')),
+    cnt(rng(sb.from('behavior_records').select('id', H).eq('school_id', sid).eq('recorded_by', uid), 'created_at')),
+    cnt(rng(sb.from('teaching_materials').select('id', H).eq('school_id', sid).eq('teacher_id', tid), 'created_at'))]);
+  return { lpd, lpp, ex, mk, hw, hwg, at, bh, mt };
+}
+async function renderReport() {
+  if (!RP.ym) RP.ym = S.today.slice(0, 7);
+  $('#view').innerHTML = xBack() + pageHead(t('rp_title'), t('rp_note')) + `<div class="row2 gap"><div class="fg"><label class="f">${t('rp_month')}</label><input id="rp-m" type="month" value="${RP.ym}"></div></div><div id="rp-body">${skeleton(4)}</div>`;
+  $('#rp-m').onchange = e => { RP.ym = e.target.value || S.today.slice(0, 7); renderReport(); };
+  const box = $('#rp-body');
+  try {
+    const mo = await reportMetrics(monthStart(RP.ym), monthStart(nextMonth(RP.ym))), tot = await reportMetrics(null, null);
+    const months = [-5, -4, -3, -2, -1, 0].map(n => addMonths(RP.ym, n)), trend = await Promise.all(months.map(async ym => ({ ym, v: await reportMetrics(monthStart(ym), monthStart(nextMonth(ym))) })));
+    const nCls = new Set(S.asg.map(a => a.class_id)).size, nSub = new Set(S.asg.map(a => a.subject_id)).size;
+    const defs = [['rp_lp_done', 'lpd'], ['rp_lp_pend', 'lpp'], ['rp_exams', 'ex'], ['rp_marks', 'mk'], ['rp_hw', 'hw'], ['rp_hw_g', 'hwg'], ['rp_att', 'at'], ['rp_beh', 'bh'], ['rp_mat', 'mt']];
+    TX.rp = { defs, mo, tot, trend, nCls, nSub };
+    const perf = []; for (const cid of [...new Set(S.asg.map(a => a.class_id))]) { try { const d = await classData(cid, ''); const av = d.ranked.map(r => r.avg); perf.push({ cls: nameOf(S.classes, cid), n: d.rows.length, avg: av.length ? av.reduce((a, b) => a + b, 0) / av.length : null, pass: av.length ? av.filter(v => v >= 50).length / av.length * 100 : null, sup: av.filter(v => v < 50).length, top: av.filter(v => v >= 80).length }); } catch (e) { } }
+    TX.rp.perf = perf;
+    box.innerHTML = `<div class="tx-kpis"><div class="stat"><b>${nCls}</b><span>${t('rp_classes')}</span></div><div class="stat"><b>${nSub}</b><span>${t('rp_subjects')}</span></div><div class="stat"><b>${mo.lpd}</b><span>${t('rp_lp_done')} · ${t('rp_this')}</span></div><div class="stat"><b>${tot.lpp}</b><span>${t('rp_lp_pend')} · ${t('rp_total')}</span></div></div>
+      <div class="card pad"><div class="tbl-wrap"><table class="tbl"><thead><tr><th></th><th class="num">${t('rp_this')}</th><th class="num">${t('rp_total')}</th></tr></thead><tbody>${defs.map(([l, k]) => `<tr><td>${t(l)}</td><td class="num"><b>${mo[k]}</b></td><td class="num">${tot[k]}</td></tr>`).join('')}</tbody></table></div></div>
+      <div class="card pad"><div class="section-title" style="margin-top:0">${t('rp_monthly')}</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t('rp_month')}</th>${['lpd', 'ex', 'mk', 'hw', 'at'].map(k => `<th class="num">${t(defs.find(d => d[1] === k)[0])}</th>`).join('')}</tr></thead><tbody>${trend.map(x => `<tr><td>${x.ym}</td>${['lpd', 'ex', 'mk', 'hw', 'at'].map(k => `<td class="num">${x.v[k]}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>
+      <div class="card pad"><div class="section-title" style="margin-top:0">${t('rp_perf')}</div>${perf.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>${t('tx_class')}</th><th class="num">${t('tx_students')}</th><th class="num">${t('an_avg_s')}</th><th class="num">${t('an_pass')}</th><th class="num">${t('an_top')}</th><th class="num">${t('an_support')}</th></tr></thead><tbody>${perf.map(p => `<tr><td><b>${esc(p.cls)}</b></td><td class="num">${p.n}</td><td class="num">${p.avg == null ? '—' : r1(p.avg) + '%'}</td><td class="num">${p.pass == null ? '—' : r1(p.pass) + '%'}</td><td class="num">${p.top}</td><td class="num">${p.sup}</td></tr>`).join('')}</tbody></table></div>` : `<div class="muted">—</div>`}</div>
+      <div class="tx-actions" style="justify-content:flex-start"><button class="btn" data-act="rp-csv">${ic('download', 14)} ${t('rp_csv')}</button><button class="btn" data-act="rp-print">${ic('report', 14)} ${t('rp_print')}</button></div>`;
+  } catch (e) { box.innerHTML = xErr(e, true); }
+}
+ACT['rp-csv'] = () => { const r = TX.rp; downloadCSV('my-work-report-' + RP.ym, [{ k: 'm', l: 'Metric' }, { k: 'a', l: RP.ym }, { k: 'b', l: 'Total' }], [{ m: t('rp_classes'), a: r.nCls, b: r.nCls }, { m: t('rp_subjects'), a: r.nSub, b: r.nSub }, ...r.defs.map(([l, k]) => ({ m: t(l), a: r.mo[k], b: r.tot[k] }))]); };
+ACT['rp-print'] = () => { const r = TX.rp; printHTML(`<div class="sheet"><h2>${esc(t('rp_title'))} — ${esc(S.teacher.full_name)}</h2><p>${esc(S.school.name)} · ${RP.ym}</p><table><tr><th></th><th>${RP.ym}</th><th>${t('rp_total')}</th></tr><tr><td>${t('rp_classes')}</td><td>${r.nCls}</td><td>${r.nCls}</td></tr><tr><td>${t('rp_subjects')}</td><td>${r.nSub}</td><td>${r.nSub}</td></tr>${r.defs.map(([l, k]) => `<tr><td>${t(l)}</td><td>${r.mo[k]}</td><td>${r.tot[k]}</td></tr>`).join('')}</table></div>`, t('rp_title')); };
+
+/* ---------------- register routes ---------------- */
+ROUTES.push({ id: 'tools', icon: 'grid', fn: () => renderTools() });
+[['timetable', renderTimetable], ['planner', renderPlanner], ['homework', renderHomework], ['behavior', renderBehavior], ['analytics', renderAnalytics], ['messages', renderMessages], ['materials', renderMaterials], ['myreport', renderReport]]
+  .forEach(([id, fn]) => ROUTES.push({ id, icon: 'grid', hide: true, parent: 'tools', fn: () => fn() }));
 
 /* =====================================================================
    BOOT

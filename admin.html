@@ -3626,6 +3626,141 @@ ACT.profile = () => {
 };
 
 /* =====================================================================
+   TEACHER HUB (admin side, added): timetable management, announcements,
+   messages, behavior review, teaching materials. Additive module.
+   ===================================================================== */
+const HBD = {
+  nav_teacherhub: ['Teacher Hub', 'Xarunta Macallimiinta'], hb_sub: ['Timetables, announcements, messages and teacher records.', 'Jadwallada, ogeysiisyada, fariimaha iyo diiwaannada macallimiinta.'],
+  hb_tt: ['Timetable', 'Jadwal'], hb_ann: ['Announcements', 'Ogeysiisyo'], hb_msg: ['Messages', 'Fariimo'], hb_beh: ['Behavior', 'Anshax'], hb_mat: ['Materials', 'Agabka'],
+  hb_teacher: ['Teacher', 'Macallin'], hb_class: ['Class', 'Fasal'], hb_section: ['Section (optional)', 'Qayb (ikhtiyaar)'], hb_subject: ['Subject', 'Maado'], hb_weekday: ['Day', 'Maalin'], hb_start: ['Start time', 'Waqtiga bilawga'],
+  hb_end: ['End time', 'Waqtiga dhammaadka'], hb_room: ['Room', 'Qolka'], hb_add_slot: ['Add lesson', 'Ku dar cashar'], hb_all_t: ['All teachers', 'Dhammaan macallimiinta'], hb_all_c: ['All classes', 'Dhammaan fasallada'],
+  hb_conf_t: ['Conflict: this teacher already has a lesson at that time.', 'Iska hor-imaad: macallinkan wuxuu hore u leeyahay cashar waqtigaas.'], hb_conf_c: ['Conflict: this class already has a lesson at that time.', 'Iska hor-imaad: fasalkan wuxuu hore u leeyahay cashar waqtigaas.'],
+  hb_conf_r: ['Conflict: this room is already used at that time.', 'Iska hor-imaad: qolkan waqtigaas hore ayaa loo isticmaalay.'], hb_time_bad: ['End time must be after start time.', 'Waqtiga dhammaadku waa inuu ka dambeeyaa bilawga.'],
+  hb_no_slots: ['No lessons scheduled yet.', 'Weli cashar lama jadwalin.'], hb_confirm: ['Delete this item?', 'Tirtir kan?'],
+  hb_new_ann: ['New announcement', 'Ogeysiis cusub'], hb_title: ['Title', 'Cinwaan'], hb_body: ['Text', 'Qoraal'], hb_kind: ['Type', 'Nooc'], hb_prio: ['Priority', 'Mudnaan'], hb_expires: ['Expires on (optional)', 'Dhacaya (ikhtiyaar)'],
+  hb_k_announcement: ['Announcement', 'Ogeysiis'], hb_k_notification: ['Notification', 'Ogaysiin'], hb_k_reminder: ['Reminder', 'Xasuusin'], hb_p_normal: ['Normal', 'Caadi'], hb_p_important: ['Important', 'Muhiim'],
+  hb_new_msg: ['New message', 'Fariin cusub'], hb_reply: ['Reply', 'Jawaab'], hb_from: ['From', 'Ka timid'], hb_to: ['To', 'Loo diray'], hb_subject: ['Subject', 'Mawduuc'], hb_send: ['Send', 'Dir'], hb_sent: ['Message sent', 'Fariinta waa la diray'],
+  hb_no_login: ['Teachers without a login account cannot receive messages.', 'Macallimiinta aan lahayn akoon login ma helaan fariimo.'], hb_unread: ['New', 'Cusub'],
+  hb_b_positive: ['Positive', 'Wanaag'], hb_b_incident: ['Incident', 'Dhacdo xun'], hb_b_reward: ['Reward', 'Abaal-marin'], hb_b_warning: ['Warning', 'Digniin'], hb_all_types: ['All types', 'Dhammaan noocyada'],
+  hb_rv_new: ['Needs review', 'U baahan hubin'], hb_rv_done: ['Reviewed', 'La hubiyay'], hb_all_status: ['All statuses', 'Dhammaan xaaladaha'], hb_review: ['Review', 'Hubi'], hb_note: ['Review note', 'Qoraalka hubinta'],
+  hb_student: ['Student', 'Arday'], hb_date: ['Date', 'Taariikh'], hb_remarks: ['Teacher remarks', 'Faallooyinka macallinka'], hb_privacy: ['Confidential: behavior records are visible only to the recording teacher and School Admin.', 'Qarsoodi: diiwaannada anshaxa waxaa arki kara kaliya macallinka qoray iyo Admin-ka.'],
+  hb_download: ['Download', 'Soo deg'], hb_file: ['File', 'Fayl'], hb_none: ['Nothing here yet.', 'Wax halkan ma jiraan.'], hb_run_sql: ['Could not load. Run SQL 23 first.', 'Lama soo rari karin. Marka hore ordo SQL 23.'], hb_saved: ['Saved', 'Waa la kaydiyay'], hb_deleted: ['Deleted', 'Waa la tirtiray'],
+  hb_reviewed_by: ['Reviewed', 'La hubiyay'],
+  hb_wd1: ['Monday', 'Isniin'], hb_wd2: ['Tuesday', 'Talaado'], hb_wd3: ['Wednesday', 'Arbaco'], hb_wd4: ['Thursday', 'Khamiis'], hb_wd5: ['Friday', 'Jimce'], hb_wd6: ['Saturday', 'Sabti'], hb_wd7: ['Sunday', 'Axad']
+};
+for (const k in HBD) { I18N.en[k] = HBD[k][0]; I18N.so[k] = HBD[k][1]; }
+const HB = { tab: 'tt', teachers: [], tt: { teacher: '', cls: '' }, bh: { kind: '', st: '' }, slots: [], msgs: [] };
+TABSTATE.teacherhub = HB;
+const hbT = x => x.user_id ? `${x.full_name}` : `${x.full_name}`;
+const hbHH = s => String(s || '').slice(0, 5);
+const hbMin = s => { const [h, m] = String(s || '0:0').split(':'); return (+h || 0) * 60 + (+m || 0); };
+const hbErr = e => `<div class="card-pad"><div class="alert err">${esc(errMsg(e))}</div><div class="muted small" style="margin-top:6px">${t('hb_run_sql')}</div></div>`;
+const hbTeacher = id => HB.teachers.find(x => x.id === id);
+async function renderTeacherHub() {
+  HB.teachers = ok(await sb.from('teachers').select('id,full_name,user_id,status').eq('school_id', S.school.id).order('full_name')).data || [];
+  const tabs = [{ id: 'tt', label: t('hb_tt') }, { id: 'ann', label: t('hb_ann') }, { id: 'msg', label: t('hb_msg') }, { id: 'beh', label: t('hb_beh') }, { id: 'mat', label: t('hb_mat') }];
+  if (!tabs.some(x => x.id === HB.tab)) HB.tab = 'tt';
+  $('#view').innerHTML = pageHead(t('nav_teacherhub'), t('hb_sub')) + tabsBar(tabs, HB.tab) + `<div class="card" id="hb-body"><div class="card-pad">${skeleton ? skeleton() : ''}</div></div>`;
+  ({ tt: hbTimetable, ann: hbAnn, msg: hbMsg, beh: hbBeh, mat: hbMat })[HB.tab]($('#hb-body'));
+}
+ROUTES.splice(ROUTES.findIndex(r => r.id === 'activity') + 1, 0, { id: 'teacherhub', icon: 'bell', perm: 'teachers.write', fn: () => renderTeacherHub() });
+
+/* ---- timetable ---- */
+async function hbTimetable(body) {
+  body.innerHTML = `<div class="card-pad">${skeleton()}</div>`;
+  try { HB.slots = ok(await sb.from('timetable_slots').select('*').eq('school_id', S.school.id).order('weekday').order('start_time')).data || []; } catch (e) { body.innerHTML = hbErr(e); return; }
+  const f = HB.tt, list = HB.slots.filter(s => (!f.teacher || s.teacher_id === f.teacher) && (!f.cls || s.class_id === f.cls));
+  body.innerHTML = `<div class="card-pad" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><select id="hb-ft" style="max-width:220px"><option value="">${t('hb_all_t')}</option>${HB.teachers.map(x => `<option value="${x.id}" ${f.teacher === x.id ? 'selected' : ''}>${esc(x.full_name)}</option>`).join('')}</select>
+    <select id="hb-fc" style="max-width:200px"><option value="">${t('hb_all_c')}</option>${S.classes.map(x => `<option value="${x.id}" ${f.cls === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select><span style="flex:1"></span><button class="btn btn-primary" data-act="hb-slot-new">${ic('plus', 16)} ${t('hb_add_slot')}</button></div>
+    ${list.length ? [1, 2, 3, 4, 5, 6, 7].map(d => { const l = list.filter(s => s.weekday === d); return l.length ? `<div class="section-h" style="padding:8px 16px;font-weight:800">${t('hb_wd' + d)}</div><div class="table-wrap"><table class="tbl"><tbody>${l.map(s => `<tr><td style="width:120px"><b>${hbHH(s.start_time)}–${hbHH(s.end_time)}</b></td><td>${esc(nameOf(S.subjects, s.subject_id))}<br><span class="muted small">${esc(classLabel(s.class_id, s.section_id))}${s.room ? ' · ' + esc(s.room) : ''}</span></td><td>${esc(hbTeacher(s.teacher_id)?.full_name || '—')}</td><td style="text-align:right;white-space:nowrap"><button class="icon-btn" data-act="hb-slot-edit" data-id="${s.id}" title="${t('edit')}">${ic('edit')}</button><button class="icon-btn danger" data-act="hb-slot-del" data-id="${s.id}" title="${t('delete')}">${ic('trash')}</button></td></tr>`).join('')}</tbody></table></div>` : ''; }).join('') : emptyState(t('hb_no_slots'), 'calendar')}`;
+  $('#hb-ft', body).onchange = e => { f.teacher = e.target.value; hbTimetable(body); }; $('#hb-fc', body).onchange = e => { f.cls = e.target.value; hbTimetable(body); };
+}
+function hbConflict(v, id) {
+  const a = hbMin(v.start_time), b = hbMin(v.end_time);
+  for (const s of HB.slots) { if (s.id === id || s.weekday !== +v.weekday) continue; if (!(a < hbMin(s.end_time) && hbMin(s.start_time) < b)) continue;
+    if (s.teacher_id === v.teacher_id) return t('hb_conf_t');
+    if (s.class_id === v.class_id && (!s.section_id || !v.section_id || s.section_id === v.section_id)) return t('hb_conf_c');
+    if (v.room && s.room && s.room.trim().toLowerCase() === v.room.trim().toLowerCase()) return t('hb_conf_r'); }
+  return '';
+}
+function hbSlotForm(x) {
+  const wds = [1, 2, 3, 4, 5, 6, 7].map(d => ({ v: d, l: t('hb_wd' + d) }));
+  const fields = [{ k: 'teacher_id', l: 'hb_teacher', type: 'select', req: true, opts: opt(HB.teachers.filter(z => z.status === 'active' || z.id === x?.teacher_id), z => z.full_name) }, { k: 'class_id', l: 'hb_class', type: 'select', req: true, opts: opt(S.classes) },
+    { k: 'section_id', l: 'hb_section', type: 'select', opts: [] }, { k: 'subject_id', l: 'hb_subject', type: 'select', req: true, opts: opt(S.subjects) }, { k: 'weekday', l: 'hb_weekday', type: 'select', req: true, opts: wds },
+    { k: 'start_time', l: 'hb_start', type: 'time', req: true }, { k: 'end_time', l: 'hb_end', type: 'time', req: true }, { k: 'room', l: 'hb_room', maxlength: 40 }];
+  formModal({ title: x ? t('edit') : t('hb_add_slot'), fields, values: x ? { ...x, start_time: hbHH(x.start_time), end_time: hbHH(x.end_time) } : { weekday: 1 },
+    onMount: (el, form) => { const sync = () => fillSelect(form.elements.section_id, opt(sectionsOf(form.elements.class_id.value)), x?.section_id, t('all_sections')); form.elements.class_id.addEventListener('change', () => { x = x && { ...x, section_id: null }; sync(); }); sync(); },
+    onSubmit: async v => {
+      if (hbMin(v.end_time) <= hbMin(v.start_time)) throw new Error(t('hb_time_bad'));
+      const c = hbConflict(v, x?.id); if (c) throw new Error(c);
+      const row = { teacher_id: v.teacher_id, class_id: v.class_id, section_id: v.section_id || null, subject_id: v.subject_id, weekday: +v.weekday, start_time: v.start_time, end_time: v.end_time, room: v.room || null };
+      if (x) ok(await sb.from('timetable_slots').update(row).eq('id', x.id)); else ok(await sb.from('timetable_slots').insert({ ...row, school_id: S.school.id, created_by: S.user.id }));
+      toast(t('hb_saved')); hbTimetable($('#hb-body')); } });
+}
+ACT['hb-slot-new'] = () => hbSlotForm(null);
+ACT['hb-slot-edit'] = el => hbSlotForm(HB.slots.find(s => s.id === el.dataset.id));
+ACT['hb-slot-del'] = async el => { if (!await confirmBox({ title: t('delete'), message: t('hb_confirm'), okLabel: t('delete'), danger: true })) return; ok(await sb.from('timetable_slots').delete().eq('id', el.dataset.id)); toast(t('hb_deleted')); hbTimetable($('#hb-body')); };
+
+/* ---- announcements ---- */
+async function hbAnn(body) {
+  body.innerHTML = `<div class="card-pad">${skeleton()}</div>`; let rows;
+  try { rows = ok(await sb.from('announcements').select('*').eq('school_id', S.school.id).order('created_at', { ascending: false }).limit(100)).data || []; } catch (e) { body.innerHTML = hbErr(e); return; }
+  body.innerHTML = `<div class="card-pad" style="text-align:right"><button class="btn btn-primary" data-act="hb-ann-new">${ic('plus', 16)} ${t('hb_new_ann')}</button></div>` + (rows.length ? `<div class="table-wrap"><table class="tbl"><thead><tr><th>${t('hb_title')}</th><th>${t('hb_kind')}</th><th>${t('hb_prio')}</th><th>${t('hb_date')}</th><th></th></tr></thead><tbody>${rows.map(r => `<tr><td><b>${esc(r.title)}</b><br><span class="muted small">${esc(String(r.body || '').slice(0, 90))}</span></td><td>${t('hb_k_' + r.kind)}</td><td>${r.priority === 'important' ? `<span class="badge b-red">${t('hb_p_important')}</span>` : t('hb_p_normal')}</td><td>${fmtDate(String(r.created_at).slice(0, 10))}${r.expires_on ? `<br><span class="muted small">→ ${fmtDate(r.expires_on)}</span>` : ''}</td><td><button class="icon-btn danger" data-act="hb-ann-del" data-id="${r.id}">${ic('trash')}</button></td></tr>`).join('')}</tbody></table></div>` : emptyState(t('hb_none'), 'bell'));
+}
+ACT['hb-ann-new'] = () => formModal({ title: t('hb_new_ann'), fields: [{ k: 'title', l: 'hb_title', req: true, full: true, maxlength: 200 }, { k: 'body', l: 'hb_body', type: 'textarea', full: true },
+  { k: 'kind', l: 'hb_kind', type: 'select', req: true, opts: ['announcement', 'notification', 'reminder'].map(k => ({ v: k, l: t('hb_k_' + k) })) }, { k: 'priority', l: 'hb_prio', type: 'select', req: true, opts: ['normal', 'important'].map(k => ({ v: k, l: t('hb_p_' + k) })) }, { k: 'expires_on', l: 'hb_expires', type: 'date' }],
+  values: { kind: 'announcement', priority: 'normal' }, onSubmit: async v => { ok(await sb.from('announcements').insert({ ...v, school_id: S.school.id, created_by: S.user.id })); toast(t('hb_saved')); hbAnn($('#hb-body')); } });
+ACT['hb-ann-del'] = async el => { if (!await confirmBox({ title: t('delete'), message: t('hb_confirm'), okLabel: t('delete'), danger: true })) return; ok(await sb.from('announcements').delete().eq('id', el.dataset.id)); toast(t('hb_deleted')); hbAnn($('#hb-body')); };
+
+/* ---- messages ---- */
+async function hbMsg(body) {
+  body.innerHTML = `<div class="card-pad">${skeleton()}</div>`;
+  try { HB.msgs = ok(await sb.from('school_messages').select('*').eq('school_id', S.school.id).order('created_at', { ascending: false }).limit(150)).data || []; } catch (e) { body.innerHTML = hbErr(e); return; }
+  const nameOfUser = uid => HB.teachers.find(x => x.user_id === uid)?.full_name || (uid === S.user.id ? '—' : '?');
+  body.innerHTML = `<div class="card-pad" style="text-align:right"><button class="btn btn-primary" data-act="hb-msg-new">${ic('plus', 16)} ${t('hb_new_msg')}</button></div>` + (HB.msgs.length ? `<div class="table-wrap"><table class="tbl"><tbody>${HB.msgs.map(m => { const inbound = m.recipient_id == null, un = inbound && !m.read_at;
+    return `<tr data-act="hb-msg-open" data-id="${m.id}" style="cursor:pointer"><td>${un ? `<span class="badge b-red">${t('hb_unread')}</span>` : ''}</td><td><b>${esc(m.subject)}</b><br><span class="muted small">${inbound ? t('hb_from') + ': ' + esc(nameOfUser(m.sender_id)) : t('hb_to') + ': ' + esc(nameOfUser(m.recipient_id))}</span></td><td class="muted small">${fmtDate(String(m.created_at).slice(0, 10))}</td></tr>`; }).join('')}</tbody></table></div>` : emptyState(t('hb_none'), 'mail'));
+}
+ACT['hb-msg-open'] = async el => { const m = HB.msgs.find(x => x.id === el.dataset.id); if (!m) return; const inbound = m.recipient_id == null, who = HB.teachers.find(x => x.user_id === (inbound ? m.sender_id : m.recipient_id));
+  const md = modal({ title: m.subject, body: `<div class="muted small" style="margin-bottom:8px">${inbound ? t('hb_from') : t('hb_to')}: ${esc(who?.full_name || '—')} · ${fmtDateTime(m.created_at)}</div><div style="white-space:pre-wrap">${esc(m.body)}</div>
+    <div class="modal-foot"><button class="btn" data-act="modal-close">${t('close')}</button>${inbound && who ? `<button class="btn btn-primary" id="hb-reply">${t('hb_reply')}</button>` : ''}</div>` });
+  const rp = md.querySelector('#hb-reply'); if (rp) rp.onclick = () => { closeModal(md); hbMsgForm(who.user_id, 'Re: ' + m.subject); };
+  if (inbound && !m.read_at) { try { m.read_at = new Date().toISOString(); ok(await sb.from('school_messages').update({ read_at: m.read_at }).eq('id', m.id)); hbMsg($('#hb-body')); } catch (e) { m.read_at = null; } } };
+function hbMsgForm(to, subj) {
+  const withLogin = HB.teachers.filter(x => x.user_id);
+  formModal({ title: t('hb_new_msg'), fields: [{ k: 'recipient_id', l: 'hb_teacher', type: 'select', req: true, opts: withLogin.map(x => ({ v: x.user_id, l: x.full_name })), full: true }, { k: 'subject', l: 'hb_subject', req: true, full: true, maxlength: 200 }, { k: 'body', l: 'hb_body', type: 'textarea', req: true, full: true }],
+    values: { recipient_id: to, subject: subj || '' }, extra: `<div class="muted small full">${t('hb_no_login')}</div>`, submitLabel: t('hb_send'),
+    onSubmit: async v => { ok(await sb.from('school_messages').insert({ school_id: S.school.id, sender_id: S.user.id, recipient_id: v.recipient_id, subject: v.subject, body: v.body })); toast(t('hb_sent')); hbMsg($('#hb-body')); } });
+}
+ACT['hb-msg-new'] = () => hbMsgForm('', '');
+
+/* ---- behavior review ---- */
+async function hbBeh(body) {
+  body.innerHTML = `<div class="card-pad">${skeleton()}</div>`; let rows; const f = HB.bh;
+  try { let q = sb.from('behavior_records').select('*, students(full_name,admission_no)').eq('school_id', S.school.id); if (f.kind) q = q.eq('kind', f.kind); if (f.st) q = q.eq('review_status', f.st);
+    rows = ok(await q.order('occurred_on', { ascending: false }).limit(200)).data || []; } catch (e) { body.innerHTML = hbErr(e); return; }
+  HB.bhRows = rows;
+  body.innerHTML = `<div class="card-pad" style="display:flex;gap:10px;flex-wrap:wrap"><select id="hb-bk" style="max-width:200px"><option value="">${t('hb_all_types')}</option>${['positive', 'reward', 'warning', 'incident'].map(k => `<option value="${k}" ${f.kind === k ? 'selected' : ''}>${t('hb_b_' + k)}</option>`).join('')}</select>
+    <select id="hb-bs" style="max-width:200px"><option value="">${t('hb_all_status')}</option><option value="new" ${f.st === 'new' ? 'selected' : ''}>${t('hb_rv_new')}</option><option value="reviewed" ${f.st === 'reviewed' ? 'selected' : ''}>${t('hb_rv_done')}</option></select></div><div class="muted small" style="padding:0 16px 8px">${ic('lock', 13)} ${t('hb_privacy')}</div>` +
+    (rows.length ? `<div class="table-wrap"><table class="tbl"><thead><tr><th>${t('hb_student')}</th><th>${t('hb_kind')}</th><th>${t('hb_teacher')}</th><th>${t('hb_date')}</th><th></th></tr></thead><tbody>${rows.map(r => `<tr><td><b>${esc(r.students?.full_name || '—')}</b><br><span class="muted small">${esc(r.students?.admission_no || '')}</span></td><td><span class="badge b-${{ positive: 'green', reward: 'blue', warning: 'amber', incident: 'red' }[r.kind]}">${t('hb_b_' + r.kind)}</span><br><b>${esc(r.title)}</b>${r.remarks ? `<br><span class="muted small">${esc(r.remarks)}</span>` : ''}</td><td>${esc(hbTeacher(r.teacher_id)?.full_name || '—')}</td><td>${fmtDate(r.occurred_on)}</td><td>${r.review_status === 'reviewed' ? `<span class="badge b-green">${t('hb_rv_done')}</span>${r.review_note ? `<br><span class="muted small">${esc(r.review_note)}</span>` : ''}` : `<button class="btn btn-sm btn-primary" data-act="hb-bh-review" data-id="${r.id}">${t('hb_review')}</button>`}</td></tr>`).join('')}</tbody></table></div>` : emptyState(t('hb_none'), 'shield'));
+  $('#hb-bk', body).onchange = e => { f.kind = e.target.value; hbBeh(body); }; $('#hb-bs', body).onchange = e => { f.st = e.target.value; hbBeh(body); };
+}
+ACT['hb-bh-review'] = el => { const r = HB.bhRows.find(x => x.id === el.dataset.id);
+  formModal({ title: t('hb_review'), fields: [{ k: 'review_note', l: 'hb_note', type: 'textarea', full: true }], extraTop: `<div class="full" style="margin-bottom:8px"><b>${esc(r.students?.full_name || '')}</b> — ${t('hb_b_' + r.kind)}: ${esc(r.title)}<br><span class="muted small">${esc(r.remarks || '')}</span></div>`,
+    onSubmit: async v => { ok(await sb.from('behavior_records').update({ review_status: 'reviewed', reviewed_by: S.user.id, reviewed_at: new Date().toISOString(), review_note: v.review_note }).eq('id', r.id)); toast(t('hb_saved')); hbBeh($('#hb-body')); } }); };
+
+/* ---- teaching materials (view / download) ---- */
+async function hbMat(body) {
+  body.innerHTML = `<div class="card-pad">${skeleton()}</div>`; let rows;
+  try { rows = ok(await sb.from('teaching_materials').select('*').eq('school_id', S.school.id).order('created_at', { ascending: false }).limit(200)).data || []; } catch (e) { body.innerHTML = hbErr(e); return; }
+  HB.mat = rows;
+  body.innerHTML = rows.length ? `<div class="table-wrap"><table class="tbl"><thead><tr><th>${t('hb_file')}</th><th>${t('hb_teacher')}</th><th>${t('hb_class')} / ${t('hb_subject')}</th><th>${t('hb_date')}</th><th></th></tr></thead><tbody>${rows.map(r => `<tr><td><b>${esc(r.title)}</b><br><span class="muted small">${esc(r.file_name || '')}</span></td><td>${esc(hbTeacher(r.teacher_id)?.full_name || '—')}</td><td>${r.class_id ? esc(nameOf(S.classes, r.class_id)) + ' · ' + esc(nameOf(S.subjects, r.subject_id)) : '—'}</td><td>${fmtDate(String(r.created_at).slice(0, 10))}</td><td style="white-space:nowrap"><button class="icon-btn" data-act="hb-mat-dl" data-id="${r.id}" title="${t('hb_download')}">${ic('download')}</button><button class="icon-btn danger" data-act="hb-mat-del" data-id="${r.id}">${ic('trash')}</button></td></tr>`).join('')}</tbody></table></div>` : emptyState(t('hb_none'), 'file');
+}
+ACT['hb-mat-dl'] = async el => { const r = HB.mat.find(x => x.id === el.dataset.id); const { data, error } = await sb.storage.from('teaching-materials').createSignedUrl(r.file_path, 120, { download: r.file_name || true }); if (error) throw error;
+  const a = document.createElement('a'); a.href = data.signedUrl; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); };
+ACT['hb-mat-del'] = async el => { if (!await confirmBox({ title: t('delete'), message: t('hb_confirm'), okLabel: t('delete'), danger: true })) return; const r = HB.mat.find(x => x.id === el.dataset.id);
+  try { await sb.storage.from('teaching-materials').remove([r.file_path]); } catch (e) { } ok(await sb.from('teaching_materials').delete().eq('id', r.id)); toast(t('hb_deleted')); hbMat($('#hb-body')); };
+
+/* =====================================================================
    10. BOOT
    ===================================================================== */
 (function boot() {
