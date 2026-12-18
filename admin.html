@@ -1383,9 +1383,10 @@ function resizeImage(file, max = 480) {
 }
 
 /* Compute class results for a term (used by results tab, report cards, reports) */
-async function classResults(classId, termId) {
+async function classResults(classId, termId, nf) {
   const sid = S.school.id, annual = String(termId).startsWith('Y:'), term = annual ? { name: t('annual'), academic_year_id: termId.slice(2), annual: true } : byId(S.terms, termId);
-  const ass = ok(await sb.from('assessments').select('id,subject_id,max_marks,name').eq('school_id', sid).eq('class_id', classId).eq(annual ? 'academic_year_id' : 'term_id', annual ? termId.slice(2) : termId)).data || [];
+  let ass = ok(await sb.from('assessments').select('id,subject_id,max_marks,name').eq('school_id', sid).eq('class_id', classId).eq(annual ? 'academic_year_id' : 'term_id', annual ? termId.slice(2) : termId)).data || [];
+  if (nf) ass = ass.filter(a => nf(a.name));
   const subjIds = uniq(ass.map(a => a.subject_id));
   const subjects = subjIds.map(id => byId(S.subjects, id)).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name));
   const roster = await fetchAll(() => sb.from('enrollments').select('student_id,section_id,students(full_name,admission_no,status,photo_path,gender,date_of_birth)').eq('school_id', sid).eq('class_id', classId).eq('academic_year_id', term.academic_year_id).order('student_id'));
@@ -2349,7 +2350,11 @@ const termOpts = () => opt(S.terms, termLabel);
 
 /* semester tabs: one tab per term of the current academic year; every sub-view works on the chosen term only */
 const semTerms = () => { const cy = S.curYear?.id; const l = S.terms.filter(x => !cy || x.academic_year_id === cy); return (l.length ? l : S.terms).slice().sort((a, b) => String(a.start_date).localeCompare(String(b.start_date))); };
-Object.assign(I18N.en, { final_tab: 'Final (S1+S2)' }); Object.assign(I18N.so, { final_tab: 'Final (S1+S2)' });
+Object.assign(I18N.en, { final_tab: 'Final Result', final_sub: 'Average of Semester 1 and Semester 2.', sem_avg: 'Average', sem_avg_sub: 'Average of the three exams.', ex_p1: 'First two months', ex_p2: 'Second two months', ex_p3: 'Third two months' });
+Object.assign(I18N.so, { final_tab: 'Final Result', final_sub: 'Celceliska Semester 1 iyo Semester 2.', sem_avg: 'Celceliska', sem_avg_sub: 'Celceliska saddexda imtixaan.', ex_p1: 'Labada bilood ee koowaad', ex_p2: 'Labada bilood ee labaad', ex_p3: 'Labada bilood ee saddexaad' });
+const exNo = () => { const sts = semTerms(), i = sts.findIndex(x => x.id === EXM.sem); return EXM.ex && i >= 0 ? i * 3 + EXM.ex : 0; };
+const exFilter = () => { const n = exNo(); if (!n) return null; const re = new RegExp('^\\s*exam\\s*0*' + n + '(?!\\d)', 'i'); return nm => re.test(String(nm || '')); };
+ACT['exm-ex'] = el => { EXM.ex = +el.dataset.n || 0; EXM.m.aid = ''; renderExams(); };
 Object.assign(I18N.en, { mk_lock: 'Marks lock', mk_lock_h: 'Teachers can change marks only for a limited time. After that the exam is locked automatically. You (admin) can always edit, lock or unlock.', mk_days: 'Auto-lock after (days) – empty = off', mk_lock_now: 'Lock all exams of this semester now', mk_unlock_now: 'Re-open all exams of this semester (48 hours)', mk_saved: 'Marks lock saved', mk_done: 'exams updated', mk_sem: 'Semester' });
 Object.assign(I18N.so, { mk_lock: 'Xidhidda dhibcaha', mk_lock_h: 'Macallimiintu waxay dhibcaha bedeli karaan waqti kooban oo keliya. Kadib imtixaanka si toos ah ayaa loo xidhaa. Adiga (admin) had iyo jeer waad bedeli kartaa, xidhi kartaa ama furi kartaa.', mk_days: 'Si toos ah u xidh kadib (maalmood) – madhan = naafo', mk_lock_now: 'Hadda xidh dhammaan imtixaannada semester-kan', mk_unlock_now: 'Dib u fur dhammaan imtixaannada semester-kan (48 saac)', mk_saved: 'Xidhidda dhibcaha waa la kaydiyay', mk_done: 'imtixaan la cusboonaysiiyay', mk_sem: 'Semester' });
 ACT['mk-lock'] = async () => {
@@ -2362,12 +2367,18 @@ ACT['mk-lock'] = async () => {
   const bulk = (id, lock) => { const b = m.querySelector(id); if (b) b.onclick = e => withBusy(e.currentTarget, async () => { try { const n = ok(await sb.rpc('marks_lock_term', { p_school: S.school.id, p_term: sem, p_lock: lock })).data; toast(n + ' ' + t('mk_done')); if (EXM.tab === 'assessments') loadAssessments(); } catch (er) { handleErr(er); } }); };
   bulk('#mk-now', true); bulk('#mk-open', false);
 };
-ACT['exm-sem'] = el => { EXM.sem = el.dataset.id; EXM.m.aid = ''; renderExams(); };
+ACT['exm-sem'] = el => { EXM.sem = el.dataset.id; EXM.ex = 0; EXM.m.aid = ''; renderExams(); };
+function exChips(sts, isFin) {
+  if (isFin) return `<div class="muted small" style="margin:-2px 2px 10px">${t('final_sub')}</div>`;
+  const i = sts.findIndex(x => x.id === EXM.sem); if (i < 0) return ''; const ex = EXM.ex || 0;
+  const chip = (n, big, small) => `<button class="tab ${ex === n ? 'on' : ''}" role="tab" data-act="exm-ex" data-n="${n}"><b>${esc(big)}</b><span class="small" style="display:block;opacity:.8;font-weight:500">${esc(small)}</span></button>`;
+  return `<div class="tabs ex-chips" role="tablist" style="margin-bottom:10px">${[1, 2, 3].map(k => chip(k, 'Exam ' + (i * 3 + k), t('ex_p' + k))).join('')}${chip(0, sts[i].name + ' ' + t('sem_avg'), t('sem_avg_sub'))}</div>`;
+}
 async function renderExams() {
   const sts = semTerms(); const fin = sts.length ? 'Y:' + sts[0].academic_year_id : ''; if (!String(EXM.sem).startsWith('Y:') && !sts.some(x => x.id === EXM.sem) || (String(EXM.sem).startsWith('Y:') && EXM.sem !== fin)) EXM.sem = (sts.find(x => x.id === defaultTerm()) || sts[0])?.id || '';
   EXM.a.term = EXM.m.term = EXM.r.term = EXM.sem; const isFin = String(EXM.sem).startsWith('Y:'); if (isFin) EXM.tab = 'results';
   const tabs = isFin ? [{ id: 'results', label: t('results') }] : [{ id: 'assessments', label: t('assessments') }, { id: 'marks', label: t('enter_marks') }, { id: 'results', label: t('results') }];
-  $('#view').innerHTML = pageHead(t('nav_exams'), t('exams_sub'), EXM.tab === 'assessments' && can('marks.write') ? `${can('school.manage') ? `<button class="btn" data-act="mk-lock">${ic('lock', 16)} ${t('mk_lock')}</button> ` : ''}<button class="btn" data-act="asm-bulk">${ic('plus', 16)} ${t('bulk_exam')}</button> <button class="btn btn-primary" data-act="asm-new">${ic('plus', 16)} ${t('create_exam')}</button>` : '') + (sts.length ? `<div class="tabs" role="tablist" style="margin-bottom:10px">${sts.map(x => `<button class="tab ${x.id === EXM.sem ? 'on' : ''}" role="tab" data-act="exm-sem" data-id="${x.id}">${esc(x.name)}</button>`).join('')}<button class="tab ${isFin ? 'on' : ''}" role="tab" data-act="exm-sem" data-id="${fin}">${t('final_tab')}</button></div>` : '') + tabsBar(tabs, EXM.tab) + `<div class="card" id="exm-body"></div>`;
+  $('#view').innerHTML = pageHead(t('nav_exams'), t('exams_sub'), EXM.tab === 'assessments' && can('marks.write') ? `${can('school.manage') ? `<button class="btn" data-act="mk-lock">${ic('lock', 16)} ${t('mk_lock')}</button> ` : ''}<button class="btn" data-act="asm-bulk">${ic('plus', 16)} ${t('bulk_exam')}</button> <button class="btn btn-primary" data-act="asm-new">${ic('plus', 16)} ${t('create_exam')}</button>` : '') + (sts.length ? `<div class="tabs" role="tablist" style="margin-bottom:10px">${sts.map(x => `<button class="tab ${x.id === EXM.sem ? 'on' : ''}" role="tab" data-act="exm-sem" data-id="${x.id}">${esc(x.name)}</button>`).join('')}<button class="tab ${isFin ? 'on' : ''}" role="tab" data-act="exm-sem" data-id="${fin}">${t('final_tab')}</button></div>` : '') + exChips(sts, isFin) + tabsBar(tabs, EXM.tab) + `<div class="card" id="exm-body"></div>`;
   ({ assessments: viewAssessments, marks: viewMarks, results: viewResults })[EXM.tab]($('#exm-body'));
 }
 /* ---- assessments ---- */
@@ -2379,7 +2390,7 @@ function viewAssessments(body) {
 async function loadAssessments() {
   const box = $('#a-list'); if (!box) return; box.innerHTML = skeleton(); const st = EXM.a;
   let q = sb.from('assessments').select('*', { count: 'exact' }).eq('school_id', S.school.id);
-  if (st.term) q = q.eq('term_id', st.term); if (st.cls) q = q.eq('class_id', st.cls);
+  if (st.term) q = q.eq('term_id', st.term); if (st.cls) q = q.eq('class_id', st.cls); { const en = exNo(); if (en) q = q.ilike('name', 'exam%' + en + '%'); }
   const { data, error, count } = await q.order('exam_date', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false }).range((st.page - 1) * PAGE_SIZE, st.page * PAGE_SIZE - 1);
   if (error) { box.innerHTML = `<div class="card-pad"><div class="alert err">${esc(errMsg(error))}</div></div>`; return; }
   box.innerHTML = data.length ? `<div class="table-wrap"><table class="tbl"><thead><tr><th>${t('exam_name')}</th><th>${t('class')}</th><th>${t('subject')}</th><th>${t('term')}</th><th class="num">${t('max_marks')}</th><th>${t('date')}</th><th></th></tr></thead><tbody>
@@ -2410,7 +2421,7 @@ ACT['asm-bulk'] = () => {
   const chk = (cls, id, label, on, extra = '') => `<label class="check" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" class="${cls}" value="${esc(id)}" ${on ? 'checked' : ''}> <span>${label}</span>${extra}</label>`;
   const m = modal({ title: t('bulk_title'), size: 'lg', body: `<div id="bk-step1"><div class="form-grid" style="padding:4px 2px">
       <div class="fg"><label>${t('class')} *</label><select id="bk-cls"><option value="">${t('select_opt')}</option>${classOpts().map(o => `<option value="${esc(o.v)}">${esc(o.l)}</option>`).join('')}</select></div>
-      <div class="fg"><label>${t('exam_name')} *</label><input id="bk-name" placeholder="Midterm Exam"></div>
+      <div class="fg"><label>${t('exam_name')} *</label><input id="bk-name" placeholder="Exam 1"></div>
       <div class="fg"><label>${t('exam_type')} *</label><select id="bk-type">${enumOpts(EXAM_TYPES, 'et_').map(o => `<option value="${o.v}" ${o.v === 'exam' ? 'selected' : ''}>${esc(o.l)}</option>`).join('')}</select></div>
       <div class="fg"><label>${t('max_marks')} *</label><input id="bk-max" type="number" min="1" step="0.01" value="100"></div>
       <div class="fg full"><label>${t('bulk_subjects')} *</label><label class="check" style="display:flex;gap:8px;margin:4px 0"><input type="checkbox" id="bk-sall"> <b>${t('bulk_all')}</b></label><div id="bk-subs" class="muted small">${t('select_class')}</div></div>
@@ -2454,7 +2465,7 @@ ACT['asm-marks'] = el => { const a = EXM.known[el.dataset.id]; EXM.tab = 'marks'
 /* ---- marks entry ---- */
 async function loadAssessmentList() {
   const m = EXM.m; if (!m.term || !m.cls) { EXM.list = []; return; }
-  EXM.list = ok(await sb.from('assessments').select('*').eq('school_id', S.school.id).eq('term_id', m.term).eq('class_id', m.cls).order('name')).data || [];
+  EXM.list = ok(await sb.from('assessments').select('*').eq('school_id', S.school.id).eq('term_id', m.term).eq('class_id', m.cls).order('name')).data || []; { const nf = exFilter(); if (nf) EXM.list = EXM.list.filter(a => nf(a.name)); }
   if (!EXM.list.some(a => a.id === m.aid)) m.aid = '';
 }
 async function viewMarks(body) {
@@ -2517,7 +2528,7 @@ function viewResults(body) {
 async function loadResults() {
   const st = EXM.r, box = $('#r-out'); if (!box) return;
   if (!st.term || !st.cls) { box.innerHTML = emptyState(t('pick_term_class'), 'award'); return; }
-  box.innerHTML = skeleton(); RES = await classResults(st.cls, st.term);
+  box.innerHTML = skeleton(); RES = await classResults(st.cls, st.term, exFilter());
   const rows = RES.rows.filter(r => !st.sec || r.section_id === st.sec);
   RES.view = rows; RES.pass = RES.pass ?? 50;
   await annualPrep(st.cls);
