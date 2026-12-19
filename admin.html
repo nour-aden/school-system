@@ -824,7 +824,20 @@ html.nx-dark .stat:has(.tone-pink){background:linear-gradient(135deg,#8c1d6e,#e0
 html.nx-dark .stat .stat-ic{background:rgba(255,255,255,.18)!important;color:#fff!important}
 html.nx-dark .stat .stat-v,html.nx-dark .stat .stat-l,html.nx-dark .stat .muted{color:#fff!important;text-shadow:none}
 html.nx-dark .stat{border:1px solid rgba(255,255,255,.18)!important}
-html.nx-dark .stat .stat-v{font-size:21px!important;white-space:nowrap}#theme-btn{color:inherit}
+/*mh*/html.nx-dark .modal-head,html.nx-dark .modal-foot{background:transparent!important;color:var(--ink)!important;border-color:rgba(0,212,255,.2)!important}html.nx-dark .modal-head h3{color:#fff!important}html.nx-dark .stat .stat-v{font-size:21px!important;white-space:nowrap}#theme-btn{color:inherit}
+
+.ov-exams{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:6px}
+.ov-ex{display:flex;flex-direction:column;gap:3px;text-align:left;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font:inherit}
+.ov-ex.on{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-l),0 0 18px rgba(0,212,255,.25)}.ov-ex b{font-size:15px}
+.ov-bar{height:8px;border-radius:99px;background:rgba(127,127,127,.18);overflow:hidden;margin:6px 0}.ov-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#f59e0b,#fbbf24)}.ov-bar i.ok{background:linear-gradient(90deg,#10b981,#34d399)}
+.ov-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.ov-classes{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.ov-cls{display:block;text-align:left;width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font:inherit}.ov-cls:hover{border-color:var(--blue)}
+.ov-cls-h{display:flex;align-items:center;justify-content:space-between}.ov-nums{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2)}.ov-nums .g b{color:var(--green)}.ov-nums .r b{color:var(--red)}
+.b-gray{background:rgba(127,127,127,.18);color:var(--ink2)}
+@media(max-width:700px){.ov-sum{grid-template-columns:repeat(2,1fr)}.ov-exams{grid-template-columns:repeat(3,1fr);gap:6px}.ov-ex{padding:9px}.ov-ex b{font-size:13.5px}.ov-ex .small{font-size:11px}}
+html.nx-dark .ov-ex,html.nx-dark .ov-cls{background:linear-gradient(160deg,#0f1736,#0b1127);border-color:rgba(0,212,255,.25)}
+html.nx-dark .ov-sum .stat{border:1px solid rgba(255,255,255,.18)}
 </style>
 </head>
 <body>
@@ -2374,7 +2387,7 @@ ACT['hist-print'] = () => printDoc(`<div class="sheet">${letterhead(t('student_h
    9.6 Examinations & marks
    ===================================================================== */
 const EXAM_TYPES = ['quiz', 'test', 'midterm', 'exam', 'assignment'];
-const EXM = { tab: 'assessments', a: { term: '', cls: '', page: 1 }, m: { term: '', cls: '', aid: '', sec: '' }, r: { term: '', cls: '', sec: '' }, list: [] };
+const EXM = { tab: 'overview', ovSeen: false, a: { term: '', cls: '', page: 1 }, m: { term: '', cls: '', aid: '', sec: '' }, r: { term: '', cls: '', sec: '' }, list: [] };
 TABSTATE.exams = EXM;
 const defaultTerm = () => { const td = todayStr(); return (S.terms.find(x => x.start_date <= td && td <= x.end_date) || S.terms.find(x => x.academic_year_id === S.curYear?.id) || S.terms[0])?.id || ''; };
 const termOpts = () => opt(S.terms, termLabel);
@@ -2398,7 +2411,7 @@ ACT['mk-lock'] = async () => {
   const bulk = (id, lock) => { const b = m.querySelector(id); if (b) b.onclick = e => withBusy(e.currentTarget, async () => { try { const n = ok(await sb.rpc('marks_lock_term', { p_school: S.school.id, p_term: sem, p_lock: lock })).data; toast(n + ' ' + t('mk_done')); if (EXM.tab === 'assessments') loadAssessments(); } catch (er) { handleErr(er); } }); };
   bulk('#mk-now', true); bulk('#mk-open', false);
 };
-ACT['exm-sem'] = el => { EXM.sem = el.dataset.id; EXM.ex = 0; EXM.m.aid = ''; renderExams(); };
+ACT['exm-sem'] = el => { EXM.sem = el.dataset.id; EXM.ex = 0; OV.n = 0; EXM.m.aid = ''; renderExams(); };
 function exChips(sts, isFin) {
   if (isFin) return `<div class="muted small" style="margin:-2px 2px 10px">${t('final_sub')}</div>`;
   const i = sts.findIndex(x => x.id === EXM.sem); if (i < 0) return ''; const ex = EXM.ex || 0;
@@ -2407,10 +2420,10 @@ function exChips(sts, isFin) {
 }
 async function renderExams() {
   const sts = semTerms(); const fin = sts.length ? 'Y:' + sts[0].academic_year_id : ''; if (!String(EXM.sem).startsWith('Y:') && !sts.some(x => x.id === EXM.sem) || (String(EXM.sem).startsWith('Y:') && EXM.sem !== fin)) EXM.sem = (sts.find(x => x.id === defaultTerm()) || sts[0])?.id || '';
-  EXM.a.term = EXM.m.term = EXM.r.term = EXM.sem; const isFin = String(EXM.sem).startsWith('Y:'); if (isFin) EXM.tab = 'results';
-  const tabs = isFin ? [{ id: 'results', label: t('results') }] : [{ id: 'assessments', label: t('assessments') }, { id: 'marks', label: t('enter_marks') }, { id: 'results', label: t('results') }];
-  $('#view').innerHTML = pageHead(t('nav_exams'), t('exams_sub'), EXM.tab === 'assessments' && can('marks.write') ? `${can('school.manage') ? `<button class="btn" data-act="mk-lock">${ic('lock', 16)} ${t('mk_lock')}</button> ` : ''}<button class="btn" data-act="asm-bulk">${ic('plus', 16)} ${t('bulk_exam')}</button> <button class="btn btn-primary" data-act="asm-new">${ic('plus', 16)} ${t('create_exam')}</button>` : '') + (sts.length ? `<div class="tabs" role="tablist" style="margin-bottom:10px">${sts.map(x => `<button class="tab ${x.id === EXM.sem ? 'on' : ''}" role="tab" data-act="exm-sem" data-id="${x.id}">${esc(x.name)}</button>`).join('')}<button class="tab ${isFin ? 'on' : ''}" role="tab" data-act="exm-sem" data-id="${fin}">${t('final_tab')}</button></div>` : '') + exChips(sts, isFin) + tabsBar(tabs, EXM.tab) + `<div class="card" id="exm-body"></div>`;
-  ({ assessments: viewAssessments, marks: viewMarks, results: viewResults })[EXM.tab]($('#exm-body'));
+  EXM.a.term = EXM.m.term = EXM.r.term = EXM.sem; const isFin = String(EXM.sem).startsWith('Y:'); if (isFin) EXM.tab = 'results'; if (isTeacher() && EXM.tab === 'overview') EXM.tab = 'assessments'; if (!isFin && !['overview', 'assessments', 'marks', 'results'].includes(EXM.tab)) EXM.tab = 'assessments';
+  const tabs = isFin ? [{ id: 'results', label: t('results') }] : [...(isTeacher() ? [] : [{ id: 'overview', label: t('ov_tab') }]), { id: 'assessments', label: t('assessments') }, { id: 'marks', label: t('enter_marks') }, { id: 'results', label: t('results') }];
+  $('#view').innerHTML = pageHead(t('nav_exams'), t('exams_sub'), EXM.tab === 'assessments' && can('marks.write') ? `${can('school.manage') ? `<button class="btn" data-act="mk-lock">${ic('lock', 16)} ${t('mk_lock')}</button> ` : ''}<button class="btn" data-act="asm-bulk">${ic('plus', 16)} ${t('bulk_exam')}</button> <button class="btn btn-primary" data-act="asm-new">${ic('plus', 16)} ${t('create_exam')}</button>` : '') + (sts.length ? `<div class="tabs" role="tablist" style="margin-bottom:10px">${sts.map(x => `<button class="tab ${x.id === EXM.sem ? 'on' : ''}" role="tab" data-act="exm-sem" data-id="${x.id}">${esc(x.name)}</button>`).join('')}<button class="tab ${isFin ? 'on' : ''}" role="tab" data-act="exm-sem" data-id="${fin}">${t('final_tab')}</button></div>` : '') + (EXM.tab === 'overview' ? '' : exChips(sts, isFin)) + tabsBar(tabs, EXM.tab) + `<div class="card" id="exm-body"></div>`;
+  ({ overview: viewOverview, assessments: viewAssessments, marks: viewMarks, results: viewResults })[EXM.tab]($('#exm-body'));
 }
 /* ---- assessments ---- */
 function viewAssessments(body) {
@@ -3791,6 +3804,72 @@ ACT['hb-mat-dl'] = async el => { const r = HB.mat.find(x => x.id === el.dataset.
 ACT['hb-mat-del'] = async el => { if (!await confirmBox({ title: t('delete'), message: t('hb_confirm'), okLabel: t('delete'), danger: true })) return; const r = HB.mat.find(x => x.id === el.dataset.id);
   try { await sb.storage.from('teaching-materials').remove([r.file_path]); } catch (e) { } ok(await sb.from('teaching_materials').delete().eq('id', r.id)); toast(t('hb_deleted')); hbMat($('#hb-body')); };
 
+
+
+/* ---- Exam months overview (admin) ---- */
+Object.assign(I18N.en, { ov_tab: 'Overview', ov_title: 'Exam months overview', ov_sem: 'Semester', ov_sub: 'Marks submission progress across all classes.', ov_classes: 'Total classes', ov_done_c: 'Completed classes', ov_pend_c: 'Classes with pending marks', ov_overall: 'Overall progress',
+  ov_subj: 'subjects', ov_submitted: 'Submitted', ov_pending: 'Pending', ov_progress: 'Progress', ov_none: 'No subjects are assigned to any class yet. Assign teachers to classes first.', ov_st_submitted: 'Submitted', ov_st_partial: 'Partial', ov_st_empty: 'Not entered', ov_st_noexam: 'Exam not created',
+  ov_teacher: 'Teacher', ov_no_teacher: 'No teacher assigned', ov_refresh: 'Refresh', ov_note: 'A subject counts as submitted only when marks exist for every enrolled student. Missing marks are pending, never zero.', ov_open: 'Enter marks', ov_students: 'students', ov_exam_done: 'Done', ov_no_cls: 'No classes found.' });
+Object.assign(I18N.so, { ov_tab: 'Guudmar', ov_title: 'Guudmarka bilaha imtixaanka', ov_sem: 'Semester', ov_sub: 'Horumarka soo xareynta dhibcaha dhammaan fasallada.', ov_classes: 'Wadarta fasallada', ov_done_c: 'Fasallada dhammaaday', ov_pend_c: 'Fasallada dhibco la sugaya', ov_overall: 'Horumarka guud',
+  ov_subj: 'maaddo', ov_submitted: 'La soo xareeyay', ov_pending: 'La sugayo', ov_progress: 'Horumar', ov_none: 'Weli maaddo fasal looma xilsaarin. Marka hore macallimiinta fasallada ugu xilsaar.', ov_st_submitted: 'La soo xareeyay', ov_st_partial: 'Qayb', ov_st_empty: 'Lama gelin', ov_st_noexam: 'Imtixaan lama sameyn',
+  ov_teacher: 'Macallin', ov_no_teacher: 'Macallin lama xilsaarin', ov_refresh: 'Cusboonaysii', ov_note: 'Maaddo waxay noqotaa la soo xareeyay marka ardayda is-diiwaangeliyay oo dhan dhibco loo galiyo. Dhibcaha maqan waa la sugayo, ma aha eber.', ov_open: 'Geli dhibco', ov_students: 'arday', ov_exam_done: 'Dhammaaday', ov_no_cls: 'Fasal lama helin.' });
+const OV = { n: 0, data: null, loading: false };
+const ovRe = n => new RegExp('^\\s*exam\\s*0*' + n + '(?!\\d)', 'i');
+async function ovLoad() {
+  const sts = semTerms(), sid = S.school.id, tids = sts.map(x => x.id), yid = sts[0]?.academic_year_id || S.curYear?.id;
+  const [ass, asg, enr, tch] = await Promise.all([
+    tids.length ? fetchAll(() => sb.from('assessments').select('id,class_id,subject_id,name,term_id,max_marks').eq('school_id', sid).in('term_id', tids).order('id')) : [],
+    fetchAll(() => sb.from('teacher_assignments').select('class_id,subject_id,teacher_id').eq('school_id', sid).order('id')),
+    fetchAll(() => sb.from('enrollments').select('class_id,students(status)').eq('school_id', sid).eq('academic_year_id', yid).order('id')),
+    fetchAll(() => sb.from('teachers').select('id,full_name').eq('school_id', sid).order('id'))]);
+  const cnt = {}; for (const ids of chunk(ass.map(a => a.id), 60)) (await fetchAll(() => sb.from('marks').select('assessment_id').in('assessment_id', ids).order('id'))).forEach(m => { cnt[m.assessment_id] = (cnt[m.assessment_id] || 0) + 1; });
+  const stu = {}; enr.forEach(e => { if (!e.students || !e.students.status || e.students.status === 'active') stu[e.class_id] = (stu[e.class_id] || 0) + 1; });
+  const tn = Object.fromEntries(tch.map(x => [x.id, x.full_name]));
+  EXM.known = Object.assign(EXM.known || {}, Object.fromEntries(ass.map(a => [a.id, a])));
+  const exams = [];
+  for (let n = 1; n <= sts.length * 3; n++) {
+    const term = sts[Math.floor((n - 1) / 3)], re = ovRe(n), mine = ass.filter(a => a.term_id === term.id && re.test(a.name)), classes = [];
+    const cl = new Set([...asg.map(a => a.class_id), ...mine.map(a => a.class_id)]);
+    for (const c of S.classes.filter(c => cl.has(c.id))) {
+      const subs = new Set([...asg.filter(a => a.class_id === c.id).map(a => a.subject_id), ...mine.filter(a => a.class_id === c.id).map(a => a.subject_id)]), E = stu[c.id] || 0, rows = [];
+      for (const sbj of S.subjects.filter(x => subs.has(x.id))) {
+        const as = mine.filter(a => a.class_id === c.id && a.subject_id === sbj.id), best = as.slice().sort((a, b) => (cnt[b.id] || 0) - (cnt[a.id] || 0))[0], k = best ? (cnt[best.id] || 0) : 0;
+        const st = !best ? 'noexam' : k === 0 ? 'empty' : (E > 0 && k >= E) ? 'submitted' : 'partial';
+        const tids2 = [...new Set(asg.filter(a => a.class_id === c.id && a.subject_id === sbj.id).map(a => a.teacher_id))];
+        rows.push({ subject: sbj, aid: best?.id, k, E, st, teachers: tids2.map(i => tn[i]).filter(Boolean) });
+      }
+      const done = rows.filter(r => r.st === 'submitted').length;
+      classes.push({ c, rows, total: rows.length, done, pend: rows.length - done, pct: rows.length ? Math.round(done / rows.length * 100) : 0, E });
+    }
+    const tot = classes.reduce((a, c) => a + c.total, 0), dn = classes.reduce((a, c) => a + c.done, 0);
+    exams.push({ n, term, classes, tot, dn, pct: tot ? Math.round(dn / tot * 100) : 0 });
+  }
+  OV.data = exams;
+}
+async function viewOverview(body) {
+  body.innerHTML = `<div class="card-pad">${skeleton()}</div>`;
+  try { if (!OV.data || OV.stale) { await ovLoad(); OV.stale = false; } } catch (e) { body.innerHTML = `<div class="card-pad"><div class="alert err">${esc(errMsg(e))}</div></div>`; return; }
+  const ex = OV.data, sts = semTerms(); if (!ex.length) { body.innerHTML = emptyState(t('ov_none'), 'award'); return; }
+  const si = Math.max(0, sts.findIndex(x => x.id === EXM.sem)); if (!OV.n || Math.floor((OV.n - 1) / 3) !== si) OV.n = (ex.slice(si * 3, si * 3 + 3).find(e => e.pct < 100) || ex[si * 3] || ex[0]).n;
+  const cur = ex.find(e => e.n === OV.n), nCl = cur.classes.length, dCl = cur.classes.filter(c => c.total && c.pct === 100).length;
+  const card = e => `<button class="ov-ex ${e.n === OV.n ? 'on' : ''}" data-act="ov-pick" data-n="${e.n}"><b>Exam ${e.n}</b><span class="small muted">${t('ex_p' + ((e.n - 1) % 3 + 1))}</span><div class="ov-bar"><i style="width:${e.pct}%"></i></div><span class="small">${e.tot ? `${e.pct}% · ${e.dn}/${e.tot}` : '—'}${e.tot && e.pct === 100 ? ' ✓' : ''}</span></button>`;
+  body.innerHTML = `<div class="card-pad"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px"><b style="font-size:16px">${t('ov_title')}</b><span class="muted small">${t('ov_sub')}</span><span style="flex:1"></span><button class="btn btn-sm" data-act="ov-refresh">${t('ov_refresh')}</button></div>
+    ${ex.length ? [...new Set(ex.map(e => e.term.id))].map(id => `<div class="section-h" style="margin:8px 0 6px;font-weight:800">${esc(byId(S.terms, id)?.name || '')}</div><div class="ov-exams">${ex.filter(e => e.term.id === id).map(card).join('')}</div>`).join('') : ''}
+    <div class="ov-sum"><div class="stat"><div class="stat-ic tone-blue">${ic('layers')}</div><div><div class="stat-v">${nCl}</div><div class="stat-l">${t('ov_classes')}</div></div></div><div class="stat"><div class="stat-ic tone-green">${ic('check')}</div><div><div class="stat-v">${dCl}</div><div class="stat-l">${t('ov_done_c')}</div></div></div>
+      <div class="stat"><div class="stat-ic tone-amber">${ic('clock')}</div><div><div class="stat-v">${nCl - dCl}</div><div class="stat-l">${t('ov_pend_c')}</div></div></div><div class="stat"><div class="stat-ic tone-purple">${ic('award')}</div><div><div class="stat-v">${cur.pct}%</div><div class="stat-l">${t('ov_overall')} · Exam ${cur.n}</div></div></div></div>
+    ${cur.classes.length ? `<div class="ov-classes">${cur.classes.map(c => `<button class="ov-cls" data-act="ov-class" data-id="${c.c.id}"><div class="ov-cls-h"><b>${esc(c.c.name)}</b><span class="badge ${c.total && c.pct === 100 ? 'b-green' : c.done ? 'b-amber' : 'b-red'}">${c.pct}%</span></div>
+      <div class="ov-bar"><i class="${c.pct === 100 ? 'ok' : ''}" style="width:${c.pct}%"></i></div><div class="ov-nums"><span>${t('ov_subj')}: <b>${c.total}</b></span><span class="g">${t('ov_submitted')}: <b>${c.done}</b></span><span class="r">${t('ov_pending')}: <b>${c.pend}</b></span></div></button>`).join('')}</div>` : emptyState(t('ov_no_cls'), 'award')}
+    <div class="muted small" style="margin-top:12px">${t('ov_note')}</div></div>`;
+}
+ACT['ov-pick'] = el => { OV.n = +el.dataset.n; const sts = semTerms(), idx = Math.floor((OV.n - 1) / 3); if (sts[idx] && EXM.sem !== sts[idx].id) { EXM.sem = sts[idx].id; renderExams(); } else viewOverview($('#exm-body')); };
+ACT['ov-refresh'] = () => { OV.stale = true; viewOverview($('#exm-body')); };
+ACT['ov-class'] = el => { const cur = OV.data.find(e => e.n === OV.n), c = cur.classes.find(x => x.c.id === el.dataset.id); if (!c) return;
+  const stc = { submitted: 'b-green', partial: 'b-amber', empty: 'b-red', noexam: 'b-gray' };
+  const m = modal({ title: `${c.c.name} — Exam ${cur.n}`, body: `<div class="muted small" style="margin-bottom:8px">${c.E} ${t('ov_students')} · ${t('ov_submitted')} ${c.done}/${c.total}</div><div class="ov-bar" style="margin-bottom:10px"><i class="${c.pct === 100 ? 'ok' : ''}" style="width:${c.pct}%"></i></div>
+    <div class="table-wrap"><table class="tbl"><thead><tr><th>${t('subject')}</th><th>${t('ov_teacher')}</th><th>${t('status')}</th><th></th></tr></thead><tbody>${c.rows.map(r => `<tr><td><b>${esc(r.subject.name)}</b></td><td>${r.teachers.length ? esc(r.teachers.join(', ')) : `<span class="muted small">${t('ov_no_teacher')}</span>`}</td>
+      <td><span class="badge ${stc[r.st]}">${t('ov_st_' + r.st)}</span>${r.st === 'partial' || r.st === 'submitted' ? `<br><span class="muted small">${r.k}/${r.E}</span>` : ''}</td><td>${r.aid && can('marks.write') ? `<button class="btn btn-sm btn-primary" data-act="ov-enter" data-id="${r.aid}">${t('ov_open')}</button>` : ''}</td></tr>`).join('')}</tbody></table></div>
+    <div class="modal-foot"><button class="btn" data-act="modal-close">${t('close')}</button></div>` }); };
+ACT['ov-enter'] = el => { const a = EXM.known[el.dataset.id]; if (!a) return; document.querySelectorAll('.modal-backdrop,.modal-overlay').forEach(x => x.remove()); EXM.tab = 'marks'; EXM.sem = a.term_id; Object.assign(EXM.m, { term: a.term_id, cls: a.class_id, aid: a.id, sec: '' }); renderExams(); };
 
 /* ---- theme toggle (dark/light) ---- */
 const nxDark = () => document.documentElement.classList.contains('nx-dark');
