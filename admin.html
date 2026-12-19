@@ -838,6 +838,12 @@ html.nx-dark .stat{border:1px solid rgba(255,255,255,.18)!important}
 @media(max-width:700px){.ov-sum{grid-template-columns:repeat(2,1fr)}.ov-exams{grid-template-columns:repeat(3,1fr);gap:6px}.ov-ex{padding:9px}.ov-ex b{font-size:13.5px}.ov-ex .small{font-size:11px}}
 html.nx-dark .ov-ex,html.nx-dark .ov-cls{background:linear-gradient(160deg,#0f1736,#0b1127);border-color:rgba(0,212,255,.25)}
 html.nx-dark .ov-sum .stat{border:1px solid rgba(255,255,255,.18)}
+.ax-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.ax-big{font-size:30px;font-weight:800;margin:6px 0}
+.ax-meter{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.ax-meter i{display:block;height:100%;background:var(--brand,#2563eb);border-radius:99px}
+.ax-bars{display:flex;gap:8px;align-items:flex-end;height:150px}.ax-bar{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;min-width:0}
+.ax-bar-t{flex:1;width:100%;max-width:46px;display:flex;align-items:flex-end;background:var(--line);border-radius:8px;overflow:hidden}.ax-bar-t i{display:block;width:100%;background:var(--brand,#2563eb)}
+.ax-bar-v{font-size:11px;min-height:15px}.ax-bar-l{font-size:11px;color:var(--muted,#888);margin-top:4px}
 </style>
 </head>
 <body>
@@ -2158,15 +2164,18 @@ ACT['trm-del'] = el => deleteRow('terms', el.dataset.id, nameOf(S.terms, el.data
    9.5 Attendance
    ===================================================================== */
 const ATT_STATUS = ['present', 'absent', 'late', 'excused'];
-const ATT = { tab: 'take', take: { cls: '', sec: '', date: todayStr() }, daily: { date: todayStr(), cls: '', sec: '' },
+const ATT = { tab: 'overview', take: { cls: '', sec: '', date: todayStr() }, daily: { date: todayStr(), cls: '', sec: '' },
   monthly: { month: todayStr().slice(0, 7), cls: '', sec: '' }, hist: null, histFrom: addDays(todayStr(), -90), histTo: todayStr() };
 TABSTATE.attendance = ATT;
 
 async function renderAttendance() {
-  const tabs = [...(can('attendance.write') ? [{ id: 'take', label: t('take_attendance') }] : []), { id: 'absent', label: t('absent_list') }, { id: 'daily', label: t('daily_report') }, { id: 'monthly', label: t('monthly_report') }, { id: 'history', label: t('student_history') }];
+  await axLoadForm();
+  const tabs = [{ id: 'overview', label: t('ax_overview') }, ...(can('attendance.write') ? [{ id: 'take', label: t('take_attendance') }] : []), { id: 'absent', label: t('absent_list') }, { id: 'alerts', label: t('ax_alerts') }, { id: 'classsum', label: t('ax_classsum') }, { id: 'daily', label: t('daily_report') }, { id: 'weekly', label: t('ax_weekly') }, { id: 'monthly', label: t('monthly_report') }, { id: 'history', label: t('student_history') }, ...(axCan() ? [{ id: 'fines', label: t('ax_fines') }, { id: 'finepay', label: t('ax_finepay') }] : []), ...(!isTeacher() && can('school.manage') ? [{ id: 'formt', label: t('ax_formt') }] : [])];
   if (!tabs.some(x => x.id === ATT.tab)) ATT.tab = tabs[0].id;
   $('#view').innerHTML = pageHead(t('nav_attendance'), t('attendance_sub')) + tabsBar(tabs, ATT.tab) + `<div class="card" id="att-body"></div>`;
-  ({ take: viewTake, absent: viewAbsent, daily: viewDaily, monthly: viewMonthly, history: viewHistory })[ATT.tab]($('#att-body'));
+  if (ATT._last !== ATT.tab) { ATT.q = ''; ATT._last = ATT.tab; }
+  ({ overview: axViewOverview, take: viewTake, absent: viewAbsent, alerts: viewAlerts, classsum: viewClassSum, daily: viewDaily, weekly: viewWeekly, monthly: viewMonthly, history: viewHistory, fines: viewFines, finepay: viewFinePay, formt: viewFormT })[ATT.tab]($('#att-body'));
+  axMountSearch();
 }
 const statusRadios = (name, val, dis) => `<div class="att-status">${ATT_STATUS.map(s => `<label><input type="radio" name="${name}" value="${s}" ${val === s ? 'checked' : ''} ${dis ? 'disabled' : ''}><span class="s-${s}">${t('st_' + s)}</span></label>`).join('')}</div>`;
 
@@ -2193,9 +2202,9 @@ async function loadRoster() {
   ok(enr); ok(ses);
   const existing = Object.fromEntries((ses.data?.attendance_records || []).map(r => [r.student_id, r]));
   const rows = (enr.data || []).map(e => e.students).filter(s => s && (s.status === 'active' || existing[s.id])).sort((a, b) => a.full_name.localeCompare(b.full_name));
-  const locked = st.date < addDays(todayStr(), -1) && !can('attendance.edit_past');
+  const notForm = !formOk(byId(S.sections, st.sec)?.class_id || st.cls), locked = notForm || (st.date < addDays(todayStr(), -1) && !can('attendance.edit_past'));
   if (!rows.length) { box.innerHTML = emptyState(t('no_students_in_section')); return; }
-  box.innerHTML = `${ses.data ? `<div class="alert warn" style="margin:14px 18px 0">${t('att_exists')}</div>` : ''}${locked ? `<div class="alert err" style="margin:14px 18px 0">${t('att_locked')}</div>` : ''}
+  box.innerHTML = `${ses.data ? `<div class="alert warn" style="margin:14px 18px 0">${t('att_exists')}</div>` : ''}${locked ? `<div class="alert err" style="margin:14px 18px 0">${notForm ? t('ax_not_form') : t('att_locked')}</div>` : ''}
     <div class="summary-row" id="att-sum"></div>
     <div class="table-wrap"><table class="tbl"><thead><tr><th>#</th><th>${t('student')}</th><th>${t('status')}</th><th>${t('note')}</th></tr></thead><tbody>
     ${rows.map((s, i) => `<tr data-sid="${s.id}"><td>${i + 1}</td><td><div class="cell-user">${avatar(s.full_name)}<div><b>${esc(s.full_name)}</b><span class="muted small">${esc(s.admission_no)}</span></div></div></td>
@@ -2209,6 +2218,7 @@ async function loadRoster() {
 ACT['att-all'] = el => { $$('#att-roster tbody tr').forEach(tr => { const r = $(`input[value="${el.dataset.s}"]`, tr); if (r && !r.disabled) r.checked = true; }); $('#att-roster tbody').dispatchEvent(new Event('change')); };
 ACT['att-save'] = async el => withBusy(el, async () => {
   const st = ATT.take, sid = S.school.id;
+  if (!formOk(byId(S.sections, st.sec)?.class_id || st.cls)) return toast(t('ax_not_form'), 'error');
   const rows = $$('#att-roster tbody tr').map(tr => ({ student_id: tr.dataset.sid, status: $('input:checked', tr)?.value, note: $('.att-note', tr).value.trim() || null }));
   if (rows.some(r => !r.status)) return toast(t('mark_all_first'), 'error');
   const s = ok(await sb.from('attendance_sessions').upsert({ school_id: sid, section_id: st.sec, session_date: st.date, taken_by: S.user.id }, { onConflict: 'section_id,session_date' }).select('id').single()).data;
@@ -2246,7 +2256,7 @@ async function loadAbsent() {
   box.innerHTML = `<div class="summary-row"><span class="pill" style="font-weight:700">${t('abs_count')}: ${cnt.absent}</span><span class="pill">${t('late_count')}: ${cnt.late}</span><span class="pill">${t('excused_count')}: ${cnt.excused}</span><span style="flex:1"></span>
     ${groups.length ? `<button class="btn btn-sm" data-act="abs-copy">${t('copy_list')}</button><button class="btn btn-sm" data-act="abs-print">${ic('printer', 14)} ${t('print')}</button>` : ''}</div>
     ${pending.length ? `<div class="alert warn" style="margin:14px 18px 0"><b>${t('not_taken_yet')}</b><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${pending.map(x => `<button class="btn btn-sm" data-act="abs-take" data-cls="${x.class_id}" data-sec="${x.id}">${esc(classLabel(x.class_id, x.id))} · ${t('take_now')}</button>`).join('')}</div></div>` : ''}
-    ${groups.length ? groups.map(g => `<div style="padding:14px 18px 4px"><b>${esc(g.label)}</b> <span class="muted small">(${g.rows.length})</span></div><div>${g.rows.map(r => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 18px;border-top:1px solid var(--line)"><div style="min-width:0"><b>${esc(r.name)}</b><br><span class="muted small">${esc(r.adm)}${r.note ? ' · ' + esc(r.note) : ''}</span></div>${badge(r.status)}</div>`).join('')}</div>`).join('') : (data.length || !pending.length ? emptyState(t('abs_none'), 'check') : '')}`;
+    ${groups.length ? groups.map(g => `<div style="padding:14px 18px 4px"><b>${esc(g.label)}</b> <span class="muted small">(${g.rows.length})</span></div><div>${g.rows.map(r => `<div data-ax-row style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 18px;border-top:1px solid var(--line)"><div style="min-width:0"><b>${esc(r.name)}</b><br><span class="muted small">${esc(r.adm)}${r.note ? ' · ' + esc(r.note) : ''}</span></div>${badge(r.status)}</div>`).join('')}</div>`).join('') : (data.length || !pending.length ? emptyState(t('abs_none'), 'check') : '')}`;
 }
 ACT['abs-copy'] = () => (navigator.clipboard ? navigator.clipboard.writeText(ABS_TEXT) : Promise.reject()).then(() => toast(t('copied')), () => toast(ABS_TEXT));
 ACT['abs-print'] = () => printDoc(`<div class="sheet">${letterhead(t('absent_list'), fmtDate(ATT.abs.date))}<pre style="font:13px/1.6 Inter,Arial;white-space:pre-wrap">${esc(ABS_TEXT)}</pre></div>`, t('absent_list'));
@@ -2382,6 +2392,250 @@ async function loadHistory() {
 const HIST_COLS = () => [{ k: 'date', l: t('date') }, { k: 'class_section', l: t('class_section') }, { k: 'status', l: t('status') }, { k: 'note', l: t('note') }];
 ACT['hist-csv'] = () => downloadCSV('attendance-' + (ATT.hist?.adm || 'student'), HIST_COLS(), HIST_CACHE);
 ACT['hist-print'] = () => printDoc(`<div class="sheet">${letterhead(t('student_history'), `${ATT.hist.name} (${ATT.hist.adm})`)}${tableHTML(HIST_COLS(), HIST_CACHE)}</div>`, t('student_history'));
+
+/* =====================================================================
+   9.5b Attendance extras (additive): overview, alerts, class summary,
+   weekly report, fines, fine payments, search
+   ===================================================================== */
+Object.assign(I18N.en, { ax_overview: 'Overview', ax_alerts: 'Alerts', ax_classsum: 'Class summary', ax_weekly: 'Weekly report', ax_fines: 'Fines', ax_finepay: 'Fine payments',
+  ax_search: 'Search student, class…', ax_rate_today: "Today's rate", ax_pending: 'Sections not taken', ax_last7: 'Last 7 days', ax_view_list: 'View list', ax_no_session: 'Not taken', ax_all_taken: 'All sections taken.',
+  ax_min_abs: 'Min. absences', ax_window: 'Period', ax_days: 'days', ax_streak: 'In a row', ax_absences: 'Absences', ax_last_abs: 'Last absent', ax_no_alerts: 'No students reached this limit. 🎉', ax_alert_note: 'Students absent at least the chosen number of times in the period.', ax_alert_streak: 'with 3+ absences in a row',
+  ax_sessions: 'Days taken', ax_week_start: 'Week starting', ax_no_week: 'No attendance for this week.',
+  ax_add_fine: 'Add fine', ax_student: 'Student', ax_pick_student: 'Search and pick a student above.', ax_amount: 'Amount', ax_reason: 'Reason', ax_fine_date: 'Date', ax_fine_saved: 'Fine saved.', ax_need_student: 'Pick a student first.', ax_reason_def: 'Repeated absence',
+  ax_paid: 'Paid', ax_balance: 'Balance', ax_f_unpaid: 'Unpaid', ax_f_partial: 'Partial', ax_f_paid: 'Paid', ax_f_waived: 'Waived', ax_total_fined: 'Total fines', ax_collected: 'Collected', ax_outstanding: 'Outstanding', ax_no_fines: 'No fines yet.',
+  ax_pay: 'Record payment', ax_pay_saved: 'Payment recorded.', ax_over: 'Amount is more than the balance.', ax_method: 'Method', ax_m_cash: 'Cash', ax_m_mobile: 'Mobile money', ax_m_bank: 'Bank', ax_waive: 'Waive', ax_waive_q: 'Waive this fine for {name}?', ax_waived: 'Fine waived.', ax_del_q: 'Delete this fine for {name}? Its payments are deleted too.', ax_deleted: 'Fine deleted.', ax_no_pay: 'No payments in this period.', ax_received: 'Received', ax_status_all: 'All statuses', ax_fine_btn: 'Fine', ax_tbl_missing: 'Fines are not set up yet (run SQL 24).' });
+Object.assign(I18N.so, { ax_overview: 'Guudmar', ax_alerts: 'Digniin', ax_classsum: 'Kooban fasal', ax_weekly: 'Warbixin toddobaadle', ax_fines: 'Ganaaxyo', ax_finepay: 'Bixinta ganaaxa',
+  ax_search: 'Raadi arday, fasal…', ax_rate_today: 'Xaadirka maanta', ax_pending: 'Fasallo aan la qaadin', ax_last7: '7-dii maalmood ee ugu dambeeyay', ax_view_list: 'Arag liiska', ax_no_session: 'Lama qaadin', ax_all_taken: 'Dhammaan fasallada waa la qaaday.',
+  ax_min_abs: 'Ugu yaraan maqnaan', ax_window: 'Muddo', ax_days: 'maalmood', ax_streak: 'Isku xigta', ax_absences: 'Maqnaansho', ax_last_abs: 'Markii ugu dambeysay', ax_no_alerts: 'Arday xaddigan gaadhay ma jiro. 🎉', ax_alert_note: 'Ardayda ku maqnaa ugu yaraan tirada la doortay muddada dhexdeeda.', ax_alert_streak: 'oo 3+ jeer isku xigta maqnaa',
+  ax_sessions: 'Maalmo la qaaday', ax_week_start: 'Toddobaadka bilaabma', ax_no_week: 'Toddobaadkan xaadiris ma jiro.',
+  ax_add_fine: 'Ku dar ganaax', ax_student: 'Arday', ax_pick_student: 'Kor ka raadi oo dooro arday.', ax_amount: 'Qadarka', ax_reason: 'Sabab', ax_fine_date: 'Taariikh', ax_fine_saved: 'Ganaaxa waa la keydiyay.', ax_need_student: 'Marka hore dooro arday.', ax_reason_def: 'Maqnaansho soo noqnoqota',
+  ax_paid: 'La bixiyay', ax_balance: 'Haraa', ax_f_unpaid: 'Aan la bixin', ax_f_partial: 'Qayb', ax_f_paid: 'La bixiyay', ax_f_waived: 'La cafiyay', ax_total_fined: 'Wadarta ganaaxa', ax_collected: 'La ururiyay', ax_outstanding: 'Harsan', ax_no_fines: 'Weli ganaax ma jiro.',
+  ax_pay: 'Diiwaangeli lacag', ax_pay_saved: 'Lacagta waa la diiwaangeliyay.', ax_over: 'Qadarku waa ka badan yahay waxa haray.', ax_method: 'Habka', ax_m_cash: 'Caddaan', ax_m_mobile: 'Mobile money', ax_m_bank: 'Bangi', ax_waive: 'Cafi', ax_waive_q: 'Ganaaxa {name} ma cafisaa?', ax_waived: 'Ganaaxa waa la cafiyay.', ax_del_q: 'Ganaaxa {name} ma tirtiraa? Lacagihiisana waa la tirtirayaa.', ax_deleted: 'Ganaaxa waa la tirtiray.', ax_no_pay: 'Muddadan lacag lama bixin.', ax_received: 'Qaabilay', ax_status_all: 'Xaalad kasta', ax_fine_btn: 'Ganaax', ax_tbl_missing: 'Ganaaxyada weli lama dhisin (orod SQL 24).' });
+
+/* ---- form teachers (one per class): only they (and admins) take attendance ---- */
+Object.assign(I18N.en, { ax_formt: 'Form teachers', ax_formt_sub: 'Choose one form teacher per class. Only that teacher (and admins) can take attendance for the class. Classes with no form teacher keep the old rule.', ax_formt_none: '— Not assigned —', ax_formt_saved: 'Form teacher saved.', ax_formt_removed: 'Form teacher removed.', ax_formt_warn: 'This teacher has no teaching assignment in this class, so they cannot see its students. Assign them in Teachers first.', ax_not_form: 'Only the form teacher of this class can take or change its attendance.', ax_formt_missing: 'Form teachers are not set up yet (run SQL 25).' });
+Object.assign(I18N.so, { ax_formt: 'Macallimiinta form-ka', ax_formt_sub: 'Fasal walba dooro hal macalin form ah. Kaliya macalinkaas (iyo admin-ka) ayaa qaadi kara xaadirinta fasalka. Fasallada aan macalin form lahayn waxay haystaan sharcigii hore.', ax_formt_none: '— Lama xilsaarin —', ax_formt_saved: 'Macalinka form-ka waa la keydiyay.', ax_formt_removed: 'Macalinka form-ka waa laga qaaday.', ax_formt_warn: 'Macalinkan fasalkan casharro looma xilsaarin, sidaas darteed ma arki karo ardaydiisa. Marka hore ku xilsaar qaybta Macallimiinta.', ax_not_form: 'Kaliya macalinka form-ka ee fasalkan ayaa qaadi kara ama bedeli kara xaadirintiisa.', ax_formt_missing: 'Macallimiinta form-ka weli lama dhisin (orod SQL 25).' });
+const FT = { map: {}, ready: false };
+async function axLoadForm() { try { const { data, error } = await sb.from('class_form_teachers').select('class_id,teacher_id').eq('school_id', S.school.id); FT.ready = !error; FT.map = error ? {} : Object.fromEntries((data || []).map(r => [r.class_id, r.teacher_id])); } catch (e) { FT.map = {}; FT.ready = false; } }
+const formOk = cid => !isTeacher() || !FT.map[cid] || FT.map[cid] === S.teacher?.id;
+async function viewFormT(body) {
+  body.innerHTML = skeleton();
+  let tch; try { tch = await fetchAll(() => sb.from('teachers').select('id,full_name,status,teacher_assignments(class_id)').eq('school_id', S.school.id).order('full_name')); } catch (e) { return axErr(body, e); }
+  tch = tch.filter(x => !x.status || x.status === 'active');
+  const classes = S.classes.slice().sort((a, b) => (a.sort_order - b.sort_order) || a.name.localeCompare(b.name, undefined, { numeric: true }));
+  body.innerHTML = `<div class="card-pad"><div class="muted small" style="margin-bottom:12px">${t('ax_formt_sub')}</div>${!FT.ready ? `<div class="alert warn">${t('ax_formt_missing')}</div>` : ''}
+  <div class="table-wrap"><table class="tbl"><thead><tr><th>${t('class')}</th><th>${t('ax_formt')}</th></tr></thead><tbody>${classes.map(c => `<tr><td><b>${esc(c.name)}</b></td><td><select data-ft="${c.id}" style="min-width:220px"><option value="">${t('ax_formt_none')}</option>${tch.map(x => `<option value="${x.id}" ${FT.map[c.id] === x.id ? 'selected' : ''}>${esc(x.full_name)}</option>`).join('')}</select><div class="small" data-ftw="${c.id}" style="color:#d97706;margin-top:4px"></div></td></tr>`).join('')}</tbody></table></div></div>`;
+  const warn = cid => { const w = $(`[data-ftw="${cid}"]`, body), tid = FT.map[cid], x = tch.find(q => q.id === tid); w.textContent = x && !(x.teacher_assignments || []).some(a => a.class_id === cid) ? t('ax_formt_warn') : ''; };
+  classes.forEach(c => warn(c.id));
+  $$('[data-ft]', body).forEach(sel => sel.onchange = async () => { const cid = sel.dataset.ft, tid = sel.value;
+    try { if (tid) { ok(await sb.from('class_form_teachers').upsert({ school_id: S.school.id, class_id: cid, teacher_id: tid }, { onConflict: 'school_id,class_id' })); FT.map[cid] = tid; toast(t('ax_formt_saved')); }
+      else { ok(await sb.from('class_form_teachers').delete().eq('school_id', S.school.id).eq('class_id', cid)); delete FT.map[cid]; toast(t('ax_formt_removed')); } warn(cid); }
+    catch (e) { handleErr(e); sel.value = FT.map[cid] || ''; } });
+}
+
+const axSecs = () => { const ids = new Set(allowedClasses().map(c => c.id)); return S.sections.filter(s => ids.has(s.class_id)); };
+const axSecLabel = id => classLabel(byId(S.sections, id)?.class_id, id);
+const axMonday = d => { const x = new Date(d + 'T00:00:00Z'); const w = (x.getUTCDay() + 6) % 7; return addDays(d, -w); };
+const axCan = () => can('fees.read') || isTeacher();
+/* load sessions+records for a date range -> flat records */
+async function axLoad(from, to) {
+  const ids = new Set(axSecs().map(s => s.id));
+  const rows = await fetchAll(() => sb.from('attendance_sessions').select('id,section_id,session_date,attendance_records(student_id,status)').eq('school_id', S.school.id).gte('session_date', from).lte('session_date', to).order('id'));
+  const sess = rows.filter(r => ids.has(r.section_id));
+  const recs = []; sess.forEach(s => (s.attendance_records || []).forEach(r => recs.push({ date: s.session_date, sec: s.section_id, sid: r.student_id, st: r.status })));
+  return { sess, recs };
+}
+const axCnt = recs => { const c = { present: 0, absent: 0, late: 0, excused: 0 }; recs.forEach(r => c[r.st]++); return c; };
+const axRate = c => { const n = c.present + c.absent + c.late + c.excused; return n ? pct(c.present + c.late, n) : 0; };
+const axStat = (icon, tone, v, l) => `<div class="stat"><div class="stat-ic tone-${tone}">${ic(icon, 22)}</div><div><div class="stat-v">${v}</div><div class="stat-l">${esc(l)}</div></div></div>`;
+const axErr = (box, e) => { box.innerHTML = `<div class="card-pad"><div class="alert err">${esc(errMsg(e))}</div></div>`; };
+const axNames = async ids => { const m = {}; for (const c of chunk([...new Set(ids)], 150)) { const { data } = await sb.from('students').select('id,full_name,admission_no').in('id', c); (data || []).forEach(x => m[x.id] = x); } return m; };
+
+/* ---- 1/2/8 overview ---- */
+async function axViewOverview(body) {
+  body.innerHTML = skeleton();
+  const today = todayStr(), from = addDays(today, -6);
+  let d; try { d = await axLoad(from, today); } catch (e) { return axErr(body, e); }
+  const secs = axSecs(), days = [0, -1, -2].map(n => addDays(today, n));
+  const byDay = dt => { const recs = d.recs.filter(r => r.date === dt); return { recs, c: axCnt(recs), taken: new Set(d.sess.filter(s => s.session_date === dt).map(s => s.section_id)).size }; };
+  const T = byDay(today), pendingToday = secs.length - T.taken;
+  const trend = Array.from({ length: 7 }, (_, i) => { const dt = addDays(from, i), x = byDay(dt); return { dt, rate: axRate(x.c), has: x.recs.length > 0 }; });
+  // students with 3+ absences in a row (over the 7 days)
+  const per = {}; d.recs.forEach(r => (per[r.sid + '|' + r.sec] ||= []).push(r));
+  let streakN = 0; Object.values(per).forEach(l => { l.sort((a, b) => b.date.localeCompare(a.date)); let k = 0; for (const r of l) { if (r.st === 'absent') k++; else break; } if (k >= 3) streakN++; });
+  body.innerHTML = `<div class="stats" style="padding:16px 18px 0">${axStat('check', 'green', T.recs.length ? axRate(T.c) + '%' : '—', t('ax_rate_today'))}${axStat('users', 'red', T.c.absent, t('abs_count'))}${axStat('calendar', 'amber', T.c.late, t('late_count'))}${axStat('layers', 'blue', pendingToday, t('ax_pending'))}</div>
+  <div class="ax-grid" style="padding:16px 18px 0">${days.map((dt, i) => { const x = byDay(dt); return `<div class="card card-pad ax-day"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${t(['d_today', 'd_yest', 'd_2ago'][i])}</b><span class="muted small">${fmtDate(dt)}</span></div>
+    ${x.recs.length ? `<div class="ax-big">${axRate(x.c)}%</div><div class="summary-row" style="padding:6px 0 0"><span class="pill">${t('abs_count')}: ${x.c.absent}</span><span class="pill">${t('late_count')}: ${x.c.late}</span><span class="pill">${t('excused_count')}: ${x.c.excused}</span></div>` : `<div class="muted" style="padding:14px 0">${t('ax_no_session')}</div>`}
+    <button class="btn btn-sm" style="margin-top:8px" data-act="ax-goabs" data-d="${dt}">${t('ax_view_list')}</button></div>`; }).join('')}</div>
+  <div style="padding:16px 18px"><div class="section-title">${t('ax_last7')}</div><div class="ax-bars">${trend.map(x => `<div class="ax-bar"><div class="ax-bar-v">${x.has ? x.rate + '%' : ''}</div><div class="ax-bar-t"><i style="height:${x.has ? Math.max(4, x.rate) : 0}%"></i></div><div class="ax-bar-l">${x.dt.slice(8)}/${x.dt.slice(5, 7)}</div></div>`).join('')}</div></div>
+  <div style="padding:0 18px 18px;display:flex;gap:10px;flex-wrap:wrap">${streakN ? `<a class="alert warn" style="flex:1;min-width:220px;text-decoration:none;display:block" href="javascript:void 0" data-act="ax-goalerts"><b>${streakN}</b> ${t('students')} ${t('ax_alert_streak')} →</a>` : ''}${pendingToday ? `<div class="alert warn" style="flex:1;min-width:220px"><b>${t('ax_pending')}:</b> ${secs.filter(s => !d.sess.some(x => x.session_date === today && x.section_id === s.id)).slice(0, 12).map(s => esc(axSecLabel(s.id))).join(', ')}${pendingToday > 12 ? '…' : ''}</div>` : `<div class="alert" style="flex:1;min-width:220px">${t('ax_all_taken')}</div>`}</div>`;
+}
+ACT['ax-goabs'] = el => { (ATT.abs ||= { date: el.dataset.d, cls: '', sec: '' }).date = el.dataset.d; ATT.tab = 'absent'; renderAttendance(); };
+ACT['ax-goalerts'] = () => { ATT.tab = 'alerts'; renderAttendance(); };
+
+/* ---- 4 repeated absence alerts ---- */
+const AXA = { min: '3', days: '30', cls: '', sec: '' };
+let AX_ALERTS = [];
+function viewAlerts(body) {
+  body.innerHTML = `<div id="al-f"></div><div class="muted small" style="padding:0 18px">${t('ax_alert_note')}</div><div id="al-out"></div>`;
+  filterBar($('#al-f', body), [
+    { k: 'min', type: 'select', blank: t('ax_min_abs'), opts: () => ['2', '3', '4', '5', '7', '10'].map(v => ({ v, l: v + '+' })) },
+    { k: 'days', type: 'select', blank: t('ax_window'), opts: () => ['7', '14', '30', '60', '90'].map(v => ({ v, l: v + ' ' + t('ax_days') })) },
+    { k: 'cls', type: 'select', blank: t('all_classes'), opts: classOpts, reset: ['sec'] },
+    { k: 'sec', type: 'select', blank: t('all_sections'), opts: () => sectionOpts(AXA.cls) }], AXA, loadAlerts);
+  loadAlerts();
+}
+async function loadAlerts() {
+  const box = $('#al-out'); if (!box) return; box.innerHTML = skeleton();
+  const days = +AXA.days || 30, min = +AXA.min || 3, today = todayStr();
+  let d; try { d = await axLoad(addDays(today, -(days - 1)), today); } catch (e) { return axErr(box, e); }
+  const secOk = id => AXA.sec ? id === AXA.sec : AXA.cls ? byId(S.sections, id)?.class_id === AXA.cls : true;
+  const per = {}; d.recs.filter(r => secOk(r.sec)).forEach(r => (per[r.sid] ||= []).push(r));
+  const list = [];
+  Object.entries(per).forEach(([sid, l]) => { l.sort((a, b) => b.date.localeCompare(a.date)); const ab = l.filter(r => r.st === 'absent'); if (ab.length < min) return; let k = 0; for (const r of l) { if (r.st === 'absent') k++; else break; }
+    list.push({ sid, sec: l[0].sec, abs: ab.length, late: l.filter(r => r.st === 'late').length, streak: k, last: ab[0].date }); });
+  const nm = await axNames(list.map(x => x.sid).filter(Boolean)).catch(() => ({}));
+  list.forEach(x => { x.name = nm[x.sid]?.full_name || '—'; x.adm = nm[x.sid]?.admission_no || ''; x.cs = axSecLabel(x.sec); });
+  list.sort((a, b) => b.streak - a.streak || b.abs - a.abs || a.name.localeCompare(b.name));
+  AX_ALERTS = list;
+  const canFine = can('fees.write');
+  const cols = [{ k: 'adm', l: t('admission_no') }, { k: 'name', l: t('student') }, { k: 'cs', l: t('class_section') }, { k: 'abs', l: t('ax_absences'), num: true }, { k: 'streak', l: t('ax_streak'), num: true }, { k: 'late', l: t('late_count'), num: true }, { k: 'lastf', l: t('ax_last_abs') }];
+  box.innerHTML = `<div class="summary-row"><span class="pill" style="font-weight:700">${t('students')}: ${list.length}</span><span style="flex:1"></span><button class="btn btn-sm" data-act="ax-al-csv">${ic('download', 14)} CSV</button><button class="btn btn-sm" data-act="ax-al-print">${ic('printer', 14)} ${t('print')}</button></div>
+  ${list.length ? `<div class="table-wrap">${tableHTML([...cols, ...(canFine ? [{ k: 'act', l: '', html: true }] : [])], list.map(x => ({ ...x, lastf: fmtDate(x.last), streak: x.streak >= 3 ? `<span class="badge b-red">${x.streak}</span>` : x.streak, act: `<button class="btn btn-sm" data-act="ax-fine-new" data-sid="${x.sid}" data-name="${esc(x.name)}" data-adm="${esc(x.adm)}">${t('ax_fine_btn')}</button>` })))}</div>` : emptyState(t('ax_no_alerts'), 'check')}`;
+}
+const AXA_COLS = () => [{ k: 'adm', l: t('admission_no') }, { k: 'name', l: t('student') }, { k: 'cs', l: t('class_section') }, { k: 'abs', l: t('ax_absences') }, { k: 'streak', l: t('ax_streak') }, { k: 'late', l: t('late_count') }, { k: 'last', l: t('ax_last_abs') }];
+ACT['ax-al-csv'] = () => downloadCSV('attendance-alerts', AXA_COLS(), AX_ALERTS);
+ACT['ax-al-print'] = () => printDoc(`<div class="sheet">${letterhead(t('ax_alerts'), `${AXA.min}+ / ${AXA.days} ${t('ax_days')}`)}${tableHTML(AXA_COLS(), AX_ALERTS)}</div>`, t('ax_alerts'));
+
+/* ---- 8 class summary ---- */
+const AXC = { month: todayStr().slice(0, 7), cls: '' };
+let AX_CS = [];
+function viewClassSum(body) {
+  body.innerHTML = `<div id="cs-f"></div><div id="cs-out"></div>`;
+  filterBar($('#cs-f', body), [{ k: 'month', type: 'month', ph: t('month'), max: todayStr().slice(0, 7) }, { k: 'cls', type: 'select', blank: t('all_classes'), opts: classOpts }], AXC, loadClassSum);
+  loadClassSum();
+}
+async function loadClassSum() {
+  const box = $('#cs-out'); if (!box) return; if (!AXC.month) { box.innerHTML = emptyState(t('pick_month')); return; }
+  box.innerHTML = skeleton(); const [from, to] = monthRange(AXC.month);
+  const { data, error } = await sb.rpc('attendance_summary', { p_school: S.school.id, p_from: from, p_to: to, p_class: AXC.cls || null, p_section: null });
+  if (error) return axErr(box, error);
+  const g = {}; (data || []).forEach(r => { const k = `${r.class_name} – ${r.section_name}`; const o = g[k] ||= { cs: k, n: 0, present: 0, absent: 0, late: 0, excused: 0, total: 0 }; o.n++; ['present', 'absent', 'late', 'excused', 'total'].forEach(f => o[f] += +r[f]); });
+  AX_CS = Object.values(g).map(o => ({ ...o, rate: pct(o.present + o.late, o.total) })).sort((a, b) => a.cs.localeCompare(b.cs, undefined, { numeric: true }));
+  box.innerHTML = `<div class="summary-row"><span class="pill">${AX_CS.length}</span><span style="flex:1"></span><button class="btn btn-sm" data-act="ax-cs-csv">${ic('download', 14)} CSV</button><button class="btn btn-sm" data-act="ax-cs-print">${ic('printer', 14)} ${t('print')}</button></div>
+  ${AX_CS.length ? `<div class="ax-grid" style="padding:16px 18px">${AX_CS.map(o => `<div class="card card-pad"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(o.cs)}</b><span class="muted small">${o.n} ${t('students').toLowerCase()}</span></div><div class="ax-big">${o.rate}%</div><div class="ax-meter"><i style="width:${o.rate}%"></i></div>
+    <div class="summary-row" style="padding:8px 0 0"><span class="pill">${t('st_present')}: ${o.present}</span><span class="pill">${t('st_absent')}: ${o.absent}</span><span class="pill">${t('st_late')}: ${o.late}</span><span class="pill">${t('st_excused')}: ${o.excused}</span></div></div>`).join('')}</div>` : emptyState(t('no_attendance_month'))}`;
+}
+const AXC_COLS = () => [{ k: 'cs', l: t('class_section') }, { k: 'n', l: t('students') }, ...ATT_STATUS.map(s => ({ k: s, l: t('st_' + s) })), { k: 'total', l: t('total') }, { k: 'rateT', l: t('attendance_rate') }];
+ACT['ax-cs-csv'] = () => downloadCSV('class-attendance-' + AXC.month, AXC_COLS(), AX_CS.map(o => ({ ...o, rateT: o.rate + '%' })));
+ACT['ax-cs-print'] = () => printDoc(`<div class="sheet">${letterhead(t('ax_classsum'), AXC.month)}${tableHTML(AXC_COLS(), AX_CS.map(o => ({ ...o, rateT: o.rate + '%' })))}</div>`, t('ax_classsum'));
+
+/* ---- 10 weekly report ---- */
+const AXW = { start: axMonday(todayStr()), cls: '', sec: '' };
+let AX_WK = [];
+function viewWeekly(body) {
+  body.innerHTML = `<div id="wk-f"></div><div id="wk-out"></div>`;
+  filterBar($('#wk-f', body), [{ k: 'start', type: 'date', ph: t('ax_week_start'), max: todayStr() },
+    { k: 'cls', type: 'select', blank: t('all_classes'), opts: classOpts, reset: ['sec'] }, { k: 'sec', type: 'select', blank: t('all_sections'), opts: () => sectionOpts(AXW.cls) }], AXW, loadWeekly);
+  loadWeekly();
+}
+async function loadWeekly() {
+  const box = $('#wk-out'); if (!box) return; if (!AXW.start) { box.innerHTML = emptyState(t('pick_month')); return; }
+  box.innerHTML = skeleton(); const from = AXW.start, to = addDays(from, 6);
+  const { data, error } = await sb.rpc('attendance_summary', { p_school: S.school.id, p_from: from, p_to: to > todayStr() ? todayStr() : to, p_class: AXW.cls || null, p_section: AXW.sec || null });
+  if (error) return axErr(box, error);
+  AX_WK = (data || []).map(r => ({ admission_no: r.admission_no, full_name: r.full_name, class_section: `${r.class_name} – ${r.section_name}`, present: +r.present, absent: +r.absent, late: +r.late, excused: +r.excused, total: +r.total, rate: pct(+r.present + +r.late, +r.total) + '%' }));
+  box.innerHTML = `<div class="summary-row"><span class="pill">${fmtDate(from)} → ${fmtDate(to)}</span><span class="pill">${t('students')}: ${AX_WK.length}</span><span style="flex:1"></span><button class="btn btn-sm" data-act="ax-wk-csv">${ic('download', 14)} CSV</button><button class="btn btn-sm" data-act="ax-wk-print">${ic('printer', 14)} ${t('print')}</button></div>
+  ${AX_WK.length ? `<div class="table-wrap">${tableHTML(MONTHLY_COLS(), AX_WK)}</div>` : emptyState(t('ax_no_week'))}`;
+}
+ACT['ax-wk-csv'] = () => downloadCSV('attendance-week-' + AXW.start, MONTHLY_COLS(), AX_WK);
+ACT['ax-wk-print'] = () => printDoc(`<div class="sheet">${letterhead(t('ax_weekly'), fmtDate(AXW.start) + ' → ' + fmtDate(addDays(AXW.start, 6)))}${tableHTML(MONTHLY_COLS(), AX_WK)}</div>`, t('ax_weekly'));
+
+/* ---- 6/7 fines + payments ---- */
+const AXF = { q: '', status: '', month: '' };
+let AX_FINES = [], AX_PAYS = [];
+const finePaid = f => (f.attendance_fine_payments || []).reduce((a, p) => a + (+p.amount || 0), 0);
+const fineState = f => f.status === 'waived' ? 'waived' : finePaid(f) >= +f.amount - 0.001 ? 'paid' : finePaid(f) > 0 ? 'partial' : 'unpaid';
+const fineBadge = s => `<span class="badge b-${{ paid: 'green', partial: 'amber', unpaid: 'red', waived: 'gray' }[s]}">${t('ax_f_' + s)}</span>`;
+function viewFines(body) {
+  body.innerHTML = `<div id="fn-f"></div><div id="fn-out"></div>`;
+  filterBar($('#fn-f', body), [{ k: 'q', type: 'search', ph: t('ax_search') },
+    { k: 'status', type: 'select', blank: t('ax_status_all'), opts: () => ['unpaid', 'partial', 'paid', 'waived'].map(v => ({ v, l: t('ax_f_' + v) })) }], AXF, drawFines);
+  loadFines();
+}
+async function loadFines() {
+  const box = $('#fn-out'); if (!box) return; box.innerHTML = skeleton();
+  try { AX_FINES = await fetchAll(() => sb.from('attendance_fines').select('id,student_id,fine_date,reason,amount,status,students(full_name,admission_no),attendance_fine_payments(amount)').eq('school_id', S.school.id).order('fine_date', { ascending: false }).order('id')); }
+  catch (e) { box.innerHTML = `<div class="card-pad"><div class="alert err">${esc(/relation|schema cache|does not exist/i.test(errMsg(e)) ? t('ax_tbl_missing') : errMsg(e))}</div></div>`; return; }
+  drawFines();
+}
+function drawFines() {
+  const box = $('#fn-out'); if (!box) return; const q = (AXF.q || '').toLowerCase().trim();
+  const rows = AX_FINES.filter(f => (!AXF.status || fineState(f) === AXF.status) && (!q || `${f.students?.full_name} ${f.students?.admission_no} ${f.reason || ''}`.toLowerCase().includes(q)));
+  const act = AX_FINES.filter(f => f.status !== 'waived'); const tot = act.reduce((a, f) => a + +f.amount, 0), paid = act.reduce((a, f) => a + finePaid(f), 0);
+  const manage = can('fees.write');
+  box.innerHTML = `<div class="stats" style="padding:16px 18px 0">${axStat('wallet', 'blue', money(tot), t('ax_total_fined'))}${axStat('check', 'green', money(paid), t('ax_collected'))}${axStat('alert', 'red', money(Math.max(0, tot - paid)), t('ax_outstanding'))}</div>
+  <div class="summary-row"><span class="pill">${t('total')}: ${rows.length}</span><span style="flex:1"></span>${manage ? `<button class="btn btn-sm btn-primary" data-act="ax-fine-new">${ic('plus', 14)} ${t('ax_add_fine')}</button>` : ''}<button class="btn btn-sm" data-act="ax-fn-csv">${ic('download', 14)} CSV</button></div>
+  ${rows.length ? `<div class="table-wrap">${tableHTML([{ k: 'dt', l: t('date') }, { k: 'adm', l: t('admission_no') }, { k: 'nm', l: t('student') }, { k: 'reason', l: t('ax_reason') }, { k: 'amt', l: t('ax_amount'), num: true }, { k: 'pd', l: t('ax_paid'), num: true }, { k: 'bal', l: t('ax_balance'), num: true }, { k: 'b', l: t('status'), html: true }, ...(manage ? [{ k: 'a', l: '', html: true }] : [])],
+    rows.map(f => { const p = finePaid(f), s = fineState(f), bal = f.status === 'waived' ? 0 : Math.max(0, +f.amount - p), d = `data-id="${f.id}" data-name="${esc(f.students?.full_name || '')}"`;
+      return { dt: fmtDate(f.fine_date), adm: f.students?.admission_no || '', nm: f.students?.full_name || '', reason: f.reason || '', amt: money(f.amount), pd: money(p), bal: money(bal), b: fineBadge(s),
+        a: `<div style="display:flex;gap:6px;flex-wrap:nowrap">${bal > 0 ? `<button class="btn btn-sm btn-primary" data-act="ax-pay" ${d} data-bal="${bal}">${t('ax_pay')}</button><button class="btn btn-sm" data-act="ax-waive" ${d}>${t('ax_waive')}</button>` : ''}${can('fees.delete') ? `<button class="btn btn-sm" data-act="ax-fdel" ${d}>${ic('trash', 14)}</button>` : ''}</div>` }; }))}</div>` : emptyState(t('ax_no_fines'), 'wallet')}`;
+}
+const AXF_COLS = () => [{ k: 'date', l: t('date') }, { k: 'adm', l: t('admission_no') }, { k: 'name', l: t('student') }, { k: 'reason', l: t('ax_reason') }, { k: 'amount', l: t('ax_amount') }, { k: 'paid', l: t('ax_paid') }, { k: 'bal', l: t('ax_balance') }, { k: 'st', l: t('status') }];
+ACT['ax-fn-csv'] = () => downloadCSV('attendance-fines', AXF_COLS(), AX_FINES.map(f => ({ date: f.fine_date, adm: f.students?.admission_no, name: f.students?.full_name, reason: f.reason || '', amount: f.amount, paid: finePaid(f), bal: f.status === 'waived' ? 0 : Math.max(0, f.amount - finePaid(f)), st: t('ax_f_' + fineState(f)) })));
+ACT['ax-fine-new'] = el => {
+  let pick = el?.dataset?.sid ? { id: el.dataset.sid, full_name: el.dataset.name, admission_no: el.dataset.adm } : null;
+  const fields = [{ k: 'amount', l: 'ax_amount', type: 'number', req: true, ph: '0' }, { k: 'fine_date', l: 'ax_fine_date', type: 'date', req: true, def: todayStr() }, { k: 'reason', l: 'ax_reason', def: t('ax_reason_def'), full: true }];
+  formModal({ title: t('ax_add_fine'), fields, size: 'sm', values: { fine_date: todayStr(), reason: t('ax_reason_def') },
+    extraTop: `<div class="fg full"><label>${t('ax_student')}</label><div id="fx-pick"></div><div id="fx-sel" class="small" style="margin-top:6px"></div></div>`,
+    onMount: el2 => { const show = () => { $('#fx-sel', el2).innerHTML = pick ? `<b>${esc(pick.full_name)}</b> <span class="muted">${esc(pick.admission_no || '')}</span>` : `<span class="muted">${t('ax_pick_student')}</span>`; };
+      if (!pick || !el.dataset.sid) { } studentPicker($('#fx-pick', el2), { onPick: r => { pick = r; show(); } }); show(); },
+    onSubmit: async v => { if (!pick) { toast(t('ax_need_student'), 'error'); return false; } if (!(v.amount > 0)) { toast(t('ax_amount'), 'error'); return false; }
+      ok(await sb.from('attendance_fines').insert({ school_id: S.school.id, student_id: pick.id, fine_date: v.fine_date, reason: v.reason, amount: v.amount })); toast(t('ax_fine_saved')); if (ATT.tab === 'fines') loadFines(); } });
+};
+ACT['ax-pay'] = el => { const bal = +el.dataset.bal, id = el.dataset.id;
+  formModal({ title: `${t('ax_pay')} – ${el.dataset.name}`, size: 'sm', fields: [{ k: 'amount', l: 'ax_amount', type: 'number', req: true, def: bal }, { k: 'paid_on', l: 'ax_fine_date', type: 'date', req: true, def: todayStr() },
+      { k: 'method', l: 'ax_method', type: 'select', opts: [{ v: 'cash', l: t('ax_m_cash') }, { v: 'mobile', l: t('ax_m_mobile') }, { v: 'bank', l: t('ax_m_bank') }] }, { k: 'note', l: 'note', full: true }], values: { amount: bal, paid_on: todayStr(), method: 'cash' },
+    onSubmit: async v => { if (!(v.amount > 0)) return false; if (v.amount > bal + 0.001) { toast(t('ax_over'), 'error'); return false; }
+      ok(await sb.from('attendance_fine_payments').insert({ school_id: S.school.id, fine_id: id, amount: v.amount, paid_on: v.paid_on, method: v.method, note: v.note })); toast(t('ax_pay_saved')); loadFines(); } }); };
+ACT['ax-waive'] = async el => { if (!await confirmBox({ title: t('ax_waive'), message: t('ax_waive_q', { name: el.dataset.name }), okLabel: t('ax_waive') })) return;
+  try { ok(await sb.from('attendance_fines').update({ status: 'waived' }).eq('id', el.dataset.id)); toast(t('ax_waived')); loadFines(); } catch (e) { handleErr(e); } };
+ACT['ax-fdel'] = async el => { if (!await confirmBox({ title: t('delete'), message: t('ax_del_q', { name: el.dataset.name }), danger: true, okLabel: t('delete') })) return;
+  try { ok(await sb.from('attendance_fines').delete().eq('id', el.dataset.id)); toast(t('ax_deleted')); loadFines(); } catch (e) { handleErr(e); } };
+
+function viewFinePay(body) {
+  AXF.month ||= todayStr().slice(0, 7);
+  body.innerHTML = `<div id="fp-f"></div><div id="fp-out"></div>`;
+  filterBar($('#fp-f', body), [{ k: 'month', type: 'month', ph: t('month'), max: todayStr().slice(0, 7) }, { k: 'q', type: 'search', ph: t('ax_search') }], AXF, k => k === 'q' ? drawFinePay() : loadFinePay());
+  loadFinePay();
+}
+async function loadFinePay() {
+  const box = $('#fp-out'); if (!box) return; box.innerHTML = skeleton(); const [from, to] = AXF.month ? monthRange(AXF.month) : ['1900-01-01', '2999-12-31'];
+  try { AX_PAYS = await fetchAll(() => sb.from('attendance_fine_payments').select('id,amount,paid_on,method,note,attendance_fines(reason,students(full_name,admission_no))').eq('school_id', S.school.id).gte('paid_on', from).lte('paid_on', to).order('paid_on', { ascending: false }).order('id')); }
+  catch (e) { box.innerHTML = `<div class="card-pad"><div class="alert err">${esc(/relation|schema cache|does not exist/i.test(errMsg(e)) ? t('ax_tbl_missing') : errMsg(e))}</div></div>`; return; }
+  drawFinePay();
+}
+const axPayRows = () => { const q = (AXF.q || '').toLowerCase().trim(); return AX_PAYS.map(p => ({ date: p.paid_on, adm: p.attendance_fines?.students?.admission_no || '', name: p.attendance_fines?.students?.full_name || '', reason: p.attendance_fines?.reason || '', amount: p.amount, method: p.method ? t('ax_m_' + p.method) : '', note: p.note || '' })).filter(r => !q || `${r.name} ${r.adm} ${r.reason}`.toLowerCase().includes(q)); };
+function drawFinePay() {
+  const box = $('#fp-out'); if (!box) return; const rows = axPayRows(), sum = rows.reduce((a, r) => a + +r.amount, 0);
+  box.innerHTML = `<div class="summary-row"><span class="pill" style="font-weight:700">${t('ax_collected')}: ${money(sum)}</span><span class="pill">${rows.length}</span><span style="flex:1"></span><button class="btn btn-sm" data-act="ax-fp-csv">${ic('download', 14)} CSV</button><button class="btn btn-sm" data-act="ax-fp-print">${ic('printer', 14)} ${t('print')}</button></div>
+  ${rows.length ? `<div class="table-wrap">${tableHTML([{ k: 'dt', l: t('date') }, { k: 'adm', l: t('admission_no') }, { k: 'name', l: t('student') }, { k: 'reason', l: t('ax_reason') }, { k: 'am', l: t('ax_amount'), num: true }, { k: 'method', l: t('ax_method') }, { k: 'note', l: t('note') }], rows.map(r => ({ ...r, dt: fmtDate(r.date), am: money(r.amount) })))}</div>` : emptyState(t('ax_no_pay'), 'wallet')}`;
+}
+const AXP_COLS = () => [{ k: 'date', l: t('date') }, { k: 'adm', l: t('admission_no') }, { k: 'name', l: t('student') }, { k: 'reason', l: t('ax_reason') }, { k: 'amount', l: t('ax_amount') }, { k: 'method', l: t('ax_method') }, { k: 'note', l: t('note') }];
+ACT['ax-fp-csv'] = () => downloadCSV('fine-payments', AXP_COLS(), axPayRows());
+ACT['ax-fp-print'] = () => printDoc(`<div class="sheet">${letterhead(t('ax_finepay'), AXF.month || '')}${tableHTML(AXP_COLS(), axPayRows())}</div>`, t('ax_finepay'));
+
+/* ---- 11 quick search over the report/list tabs (client-side) ---- */
+function axApplyQ() {
+  const q = (ATT.q || '').toLowerCase().trim();
+  $$('#att-body tbody tr, #ab-out [data-ax-row]').forEach(el => { el.style.display = !q || el.textContent.toLowerCase().includes(q) ? '' : 'none'; });
+}
+function axMountSearch() {
+  const host = $('#att-body'); if (!host || !['absent', 'daily', 'monthly', 'weekly'].includes(ATT.tab)) return;
+  host.insertAdjacentHTML('afterbegin', `<div class="filters" style="padding:14px 18px 0"><div class="search">${ic('search', 16)}<input type="search" id="ax-q" placeholder="${esc(t('ax_search'))}" value="${esc(ATT.q || '')}"></div></div>`);
+  $('#ax-q').addEventListener('input', debounce(e => { ATT.q = e.target.value; axApplyQ(); }, 200));
+  new MutationObserver(() => { if (ATT.q) axApplyQ(); }).observe(host, { childList: true, subtree: true });
+}
 
 /* =====================================================================
    9.6 Examinations & marks
