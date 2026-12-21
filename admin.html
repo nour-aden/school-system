@@ -838,6 +838,8 @@ html.nx-dark .stat{border:1px solid rgba(255,255,255,.18)!important}
 @media(max-width:700px){.ov-sum{grid-template-columns:repeat(2,1fr)}.ov-exams{grid-template-columns:repeat(3,1fr);gap:6px}.ov-ex{padding:9px}.ov-ex b{font-size:13.5px}.ov-ex .small{font-size:11px}}
 html.nx-dark .ov-ex,html.nx-dark .ov-cls{background:linear-gradient(160deg,#0f1736,#0b1127);border-color:rgba(0,212,255,.25)}
 html.nx-dark .ov-sum .stat{border:1px solid rgba(255,255,255,.18)}
+.pill{color:inherit}html.nx-dark .pill{background:rgba(127,127,127,.2);color:inherit}
+.ax-cls{text-align:left;cursor:pointer;width:100%;font:inherit;color:inherit}
 .ax-pill{display:inline-block;padding:4px 10px;border-radius:99px;background:rgba(127,127,127,.2);font-size:12px;font-weight:600;color:inherit}
 .ax-chips{display:flex;flex-wrap:wrap;gap:8px}
 .ax-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
@@ -2182,9 +2184,22 @@ async function renderAttendance() {
 const statusRadios = (name, val, dis) => `<div class="att-status">${ATT_STATUS.map(s => `<label><input type="radio" name="${name}" value="${s}" ${val === s ? 'checked' : ''} ${dis ? 'disabled' : ''}><span class="s-${s}">${t('st_' + s)}</span></label>`).join('')}</div>`;
 
 /* ---- take attendance ---- */
+async function axTakePicker(body) {
+  const st = ATT.take;
+  body.innerHTML = `${dayChips(st.date, 'take')}<div style="padding:14px 18px 0"><div class="section-title">${t('ax_pick_class')}</div></div><div id="ax-pick">${skeleton()}</div>`;
+  let rows = []; try { rows = await fetchAll(() => sb.from('attendance_sessions').select('id,section_id,attendance_records(status)').eq('school_id', S.school.id).eq('session_date', st.date).order('id')); } catch (e) { }
+  const box = $('#ax-pick'); if (!box) return;
+  const secs = axSecs().slice().sort((a, b) => axSecLabel(a.id).localeCompare(axSecLabel(b.id), undefined, { numeric: true }));
+  box.innerHTML = secs.length ? `<div class="ax-grid" style="padding:14px 18px">${secs.map(sc => { const ss = rows.find(r => r.section_id === sc.id), rs = ss?.attendance_records || [], ab = rs.filter(r => r.status === 'absent').length, can_ = formOk(sc.class_id);
+    return `<button class="card card-pad ax-cls" data-act="ax-take-open" data-sec="${sc.id}" data-cls="${sc.class_id}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="font-size:16px">${esc(axSecLabel(sc.id))}</b>${ss ? `<span class="badge b-green">${t('ax_taken')}</span>` : `<span class="badge b-red">${t('ax_no_session')}</span>`}</div>
+      <div class="muted small" style="margin-top:8px">${ss ? `${rs.length} ${t('students').toLowerCase()} · ${t('st_absent')}: ${ab}` : (can_ ? t('ax_tap_take') : t('ax_not_form'))}</div></button>`; }).join('')}</div>` : emptyState(isTeacher() ? t('n_no_assign') : t('pick_class_section'), 'calendar');
+}
+ACT['ax-take-open'] = el => { ATT.take.cls = el.dataset.cls; ATT.take.sec = el.dataset.sec; renderAttendance(); };
+ACT['ax-take-back'] = () => { ATT.take.cls = ''; ATT.take.sec = ''; renderAttendance(); };
 function viewTake(body) {
   const st = ATT.take;
-  body.innerHTML = `${dayChips(st.date, 'take')}<div id="att-filters"></div><div id="att-roster"></div>`;
+  if (!st.sec) return axTakePicker(body);
+  body.innerHTML = `${dayChips(st.date, 'take')}<div style="padding:12px 18px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn btn-sm" data-act="ax-take-back">← ${t('ax_all_classes')}</button><b>${esc(axSecLabel(st.sec))}</b></div><div id="att-filters"></div><div id="att-roster"></div>`;
   filterBar($('#att-filters', body), [
     { k: 'cls', type: 'select', blank: t('select_class'), opts: classOpts, reset: ['sec'] },
     { k: 'sec', type: 'select', blank: t('select_section'), opts: () => sectionOpts(st.cls) },
@@ -2399,14 +2414,14 @@ ACT['hist-print'] = () => printDoc(`<div class="sheet">${letterhead(t('student_h
    9.5b Attendance extras (additive): overview, alerts, class summary,
    weekly report, fines, fine payments, search
    ===================================================================== */
-Object.assign(I18N.en, { ax_cls_status: 'Class status', ax_taken: 'Taken', ax_by: 'Taken by', ax_view_abs: 'Absent names', ax_none: '—', ax_overview: 'Overview', ax_alerts: 'Alerts', ax_classsum: 'Class summary', ax_weekly: 'Weekly report', ax_fines: 'Fines', ax_finepay: 'Fine payments',
+Object.assign(I18N.en, { ax_pick_class: 'Choose a class to take attendance', ax_all_classes: 'All classes', ax_tap_take: 'Tap to take attendance', ax_cls_status: 'Class status', ax_taken: 'Taken', ax_by: 'Taken by', ax_view_abs: 'Absent names', ax_none: '—', ax_overview: 'Overview', ax_alerts: 'Alerts', ax_classsum: 'Class summary', ax_weekly: 'Weekly report', ax_fines: 'Fines', ax_finepay: 'Fine payments',
   ax_search: 'Search student, class…', ax_rate_today: "Today's rate", ax_pending: 'Sections not taken', ax_last7: 'Last 7 days', ax_view_list: 'View list', ax_no_session: 'Not taken', ax_all_taken: 'All sections taken.',
   ax_min_abs: 'Min. absences', ax_window: 'Period', ax_days: 'days', ax_streak: 'In a row', ax_absences: 'Absences', ax_last_abs: 'Last absent', ax_no_alerts: 'No students reached this limit. 🎉', ax_alert_note: 'Students absent at least the chosen number of times in the period.', ax_alert_streak: 'with 3+ absences in a row',
   ax_sessions: 'Days taken', ax_week_start: 'Week starting', ax_no_week: 'No attendance for this week.',
   ax_add_fine: 'Add fine', ax_student: 'Student', ax_pick_student: 'Search and pick a student above.', ax_amount: 'Amount', ax_reason: 'Reason', ax_fine_date: 'Date', ax_fine_saved: 'Fine saved.', ax_need_student: 'Pick a student first.', ax_reason_def: 'Repeated absence',
   ax_paid: 'Paid', ax_balance: 'Balance', ax_f_unpaid: 'Unpaid', ax_f_partial: 'Partial', ax_f_paid: 'Paid', ax_f_waived: 'Waived', ax_total_fined: 'Total fines', ax_collected: 'Collected', ax_outstanding: 'Outstanding', ax_no_fines: 'No fines yet.',
   ax_pay: 'Record payment', ax_pay_saved: 'Payment recorded.', ax_over: 'Amount is more than the balance.', ax_method: 'Method', ax_m_cash: 'Cash', ax_m_mobile: 'Mobile money', ax_m_bank: 'Bank', ax_waive: 'Waive', ax_waive_q: 'Waive this fine for {name}?', ax_waived: 'Fine waived.', ax_del_q: 'Delete this fine for {name}? Its payments are deleted too.', ax_deleted: 'Fine deleted.', ax_no_pay: 'No payments in this period.', ax_received: 'Received', ax_status_all: 'All statuses', ax_fine_btn: 'Fine', ax_tbl_missing: 'Fines are not set up yet (run SQL 24).' });
-Object.assign(I18N.so, { ax_cls_status: 'Xaaladda fasallada', ax_taken: 'La qaaday', ax_by: 'Qaaday', ax_view_abs: 'Magacyada maqan', ax_none: '—', ax_overview: 'Guudmar', ax_alerts: 'Digniin', ax_classsum: 'Kooban fasal', ax_weekly: 'Warbixin toddobaadle', ax_fines: 'Ganaaxyo', ax_finepay: 'Bixinta ganaaxa',
+Object.assign(I18N.so, { ax_pick_class: 'Dooro fasalka aad xaadirinta ka qaadayso', ax_all_classes: 'Dhammaan fasallada', ax_tap_take: 'Taabo si aad xaadirin u qaaddo', ax_cls_status: 'Xaaladda fasallada', ax_taken: 'La qaaday', ax_by: 'Qaaday', ax_view_abs: 'Magacyada maqan', ax_none: '—', ax_overview: 'Guudmar', ax_alerts: 'Digniin', ax_classsum: 'Kooban fasal', ax_weekly: 'Warbixin toddobaadle', ax_fines: 'Ganaaxyo', ax_finepay: 'Bixinta ganaaxa',
   ax_search: 'Raadi arday, fasal…', ax_rate_today: 'Xaadirka maanta', ax_pending: 'Fasallo aan la qaadin', ax_last7: '7-dii maalmood ee ugu dambeeyay', ax_view_list: 'Arag liiska', ax_no_session: 'Lama qaadin', ax_all_taken: 'Dhammaan fasallada waa la qaaday.',
   ax_min_abs: 'Ugu yaraan maqnaan', ax_window: 'Muddo', ax_days: 'maalmood', ax_streak: 'Isku xigta', ax_absences: 'Maqnaansho', ax_last_abs: 'Markii ugu dambeysay', ax_no_alerts: 'Arday xaddigan gaadhay ma jiro. 🎉', ax_alert_note: 'Ardayda ku maqnaa ugu yaraan tirada la doortay muddada dhexdeeda.', ax_alert_streak: 'oo 3+ jeer isku xigta maqnaa',
   ax_sessions: 'Maalmo la qaaday', ax_week_start: 'Toddobaadka bilaabma', ax_no_week: 'Toddobaadkan xaadiris ma jiro.',

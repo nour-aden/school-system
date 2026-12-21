@@ -817,7 +817,7 @@ async function homeExtras() {
   try { const cls = [...new Set(S.asg.map(a => a.class_id))].slice(0, 6), all = []; for (const c of cls) { const d = await classData(c, ''); d.ranked.forEach(r => all.push(r)); }
     all.sort((a, b) => b.avg - a.avg); const top = all.slice(0, 3); if (top.length) { $('#th-topc').hidden = false; $('#th-top').className = 'th-top'; $('#th-top').innerHTML = top.map((r, i) => `<div class="p"><i>${i + 1}</i><span class="a">${esc(initials(r.s.full_name))}</span><span>${esc(r.s.full_name)}</span><b>${r1(r.avg)}%</b></div>`).join(''); } } catch (e) { }
 }
-ACT['goto-att'] = el => { A.section = el.dataset.id; A.date = S.today; A.tab = 'take'; location.hash = '#/attendance'; };
+ACT['goto-att'] = el => { A.picked = true; A.section = el.dataset.id; A.date = S.today; A.tab = 'take'; location.hash = '#/attendance'; };
 ACT['goto-marks'] = el => { M.unit = el.dataset.id; M.aid = ''; M.view = 'list'; location.hash = '#/marks'; };
 /* =====================================================================
    ATTENDANCE
@@ -837,10 +837,24 @@ async function renderAttendance() {
   AXQ.q = AXQ._t === A.tab ? AXQ.q : ''; AXQ._t = A.tab;
   ({ overview: attOverview, take: attTake, absent: attAbsent, alerts: attAlerts, summary: attSummary, report: attReport, history: attHistory, fines: attFines }[A.tab] || attHistory)();
 }
-ACT['att-tab'] = el => { if (window.__dirty && !confirm(t('unsaved') + '?')) return; window.__dirty = false; A.tab = el.dataset.id; renderAttendance(); };
+ACT['att-tab'] = el => { if (window.__dirty && !confirm(t('unsaved') + '?')) return; window.__dirty = false; A.tab = el.dataset.id; if (A.tab === 'take') A.picked = false; renderAttendance(); };
+Object.assign(I18N.en, { ax_pick_class: 'Choose a class to take attendance', ax_all_classes: 'All classes', ax_tap_take: 'Tap to take attendance', ax_taken: 'Taken', ax_view_only: 'View only' });
+Object.assign(I18N.so, { ax_pick_class: 'Dooro fasalka aad xaadirinta ka qaadayso', ax_all_classes: 'Dhammaan fasallada', ax_tap_take: 'Taabo si aad xaadirin u qaaddo', ax_taken: 'La qaaday', ax_view_only: 'Aragti uun' });
+async function attPicker(body) {
+  body.innerHTML = `<div class="row2 gap"><div><label class="f" for="a-date">${t('date')}</label><input id="a-date" type="date" value="${esc(A.date)}" max="${esc(S.today)}"></div></div><b>${t('ax_pick_class')}</b><div id="a-grid" class="ax-grid" style="margin-top:10px">${skeleton(3)}</div>`;
+  $('#a-date').onchange = e => { A.date = e.target.value || S.today; attPicker(body); };
+  let d = { sess: [] }; try { d = await axLoad(A.date, A.date); } catch (e) { }
+  const g = $('#a-grid'); if (!g) return;
+  g.innerHTML = mySections().map(sc => { const ss = d.sess.find(x => x.section_id === sc.id), rs = ss?.attendance_records || [], ab = rs.filter(r => r.status === 'absent').length, mine = formOk(sc.class_id);
+    return `<button class="card pad ax-cls" data-act="ax-open" data-sec="${sc.id}"><div class="ax-row"><b style="font-size:16px">${esc(sc.label)}</b>${ss ? `<span class="badge b-green">${t('ax_taken')}</span>` : `<span class="badge b-red">${t('ax_no_session')}</span>`}</div>
+      <div class="muted small" style="margin-top:8px">${ss ? `${rs.length} ${t('students').toLowerCase()} · ${t('absent')}: ${ab}` : (mine ? t('ax_tap_take') : t('ax_view_only'))}</div></button>`; }).join('');
+}
+ACT['ax-open'] = el => { A.section = el.dataset.sec; A.picked = true; renderAttendance(); };
+ACT['ax-back'] = () => { if (window.__dirty && !confirm(t('unsaved') + '?')) return; window.__dirty = false; A.picked = false; renderAttendance(); };
 async function attTake() {
   const secs = mySections(), body = $('#att-body');
-  body.innerHTML = `<div class="row2 gap"><div><label class="f" for="a-sec">${t('section')}</label><select id="a-sec">${optList(secs.map(s => ({ v: s.id, l: s.label })), A.section)}</select></div>
+  if (!A.picked) return attPicker(body);
+  body.innerHTML = `<div style="margin-bottom:10px"><button class="btn btn-sm" data-act="ax-back">← ${t('ax_all_classes')}</button></div><div class="row2 gap"><div><label class="f" for="a-sec">${t('section')}</label><select id="a-sec">${optList(secs.map(s => ({ v: s.id, l: s.label })), A.section)}</select></div>
     <div><label class="f" for="a-date">${t('date')}</label><input id="a-date" type="date" value="${esc(A.date)}" max="${esc(S.today)}"></div></div><div id="a-list">${skeleton(5)}</div>`;
   const reload = async () => { if (window.__dirty && !confirm(t('unsaved') + '?')) { $('#a-sec').value = A.section; $('#a-date').value = A.date; return; } window.__dirty = false; A.section = $('#a-sec').value; A.date = $('#a-date').value || S.today; await attLoad(); };
   $('#a-sec').onchange = reload; $('#a-date').onchange = reload;
@@ -897,7 +911,7 @@ async function attHistory() {
     } catch (e) { host.innerHTML = errorBox(e); } };
   $('#h-from').onchange = load; $('#h-to').onchange = load; await load();
 }
-ACT['att-open'] = el => { A.section = el.dataset.sec; A.date = el.dataset.d; A.tab = 'take'; renderAttendance(); };
+ACT['att-open'] = el => { A.picked = true; A.section = el.dataset.sec; A.date = el.dataset.d; A.tab = 'take'; renderAttendance(); };
 
 /* =====================================================================
    ATTENDANCE extras (additive): overview, absent list, alerts, class summary,
@@ -963,7 +977,7 @@ async function attOverview() {
 }
 ACT['ax-goabs'] = el => axGo('absent', { axDate: el.dataset.d });
 ACT['ax-goalerts'] = () => axGo('alerts');
-ACT['ax-take'] = el => { if (!can('attendance.write')) return; A.section = el.dataset.sec; A.date = S.today; A.tab = 'take'; renderAttendance(); };
+ACT['ax-take'] = el => { if (!can('attendance.write')) return; A.picked = true; A.section = el.dataset.sec; A.date = S.today; A.tab = 'take'; renderAttendance(); };
 
 /* absent list */
 const AXB = { date: '' };
