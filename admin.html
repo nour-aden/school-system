@@ -2704,6 +2704,50 @@ async function axAbsentReport(date, auto) {
 ACT['ax-abs-rep'] = el => axAbsentReport(el.dataset.d || todayStr());
 ACT['ax-absrep-print'] = () => printDoc(axAbsHTML(AX_ABSREP.date, AX_ABSREP.groups), t('ax_abs_title'));
 
+/* ---- daily fee report: who paid today, how much, and who still owes ---- */
+Object.assign(I18N.en, { fr_title: 'Daily fee report', fr_paid_tab: 'Paid', fr_owing_tab: 'Still owing', fr_collected: 'Collected', fr_payments: 'Payments', fr_students_paid: 'Students paid', fr_students_owing: 'Students owing', fr_outstanding: 'Total owed', fr_receipt: 'Receipt', fr_method: 'Method', fr_paid: 'Paid', fr_left: 'Left', fr_owed: 'Owed', fr_none_paid: 'No payments on this day.', fr_none_owing: 'Nobody owes anything.', fr_btn: 'Daily fee report' });
+Object.assign(I18N.so, { fr_title: 'Warbixinta lacagta maalinlaha ah', fr_paid_tab: 'Bixiyay', fr_owing_tab: 'Lacag ku leh', fr_collected: 'La ururiyay', fr_payments: 'Bixinno', fr_students_paid: 'Arday bixiyay', fr_students_owing: 'Arday lacag ku leh', fr_outstanding: 'Wadarta lagu leeyahay', fr_receipt: 'Rasiid', fr_method: 'Habka', fr_paid: 'La bixiyay', fr_left: 'Haraa', fr_owed: 'Lagu leeyahay', fr_none_paid: 'Maalintan lacag lama bixin.', fr_none_owing: 'Cidna lacag kuma leh.', fr_btn: 'Warbixinta lacagta maalinlaha' });
+const FR = { date: '', tab: 'paid', paid: [], owing: [], sum: null };
+const frEnr = st => (st?.enrollments || []).find(e => e.academic_year_id === S.curYear?.id) || st?.enrollments?.[0] || {};
+const frPar = st => { const sg = st?.student_guardians || [], g = (sg.find(x => x.is_primary) || sg[0])?.guardians; return { parent: g?.full_name || '', phone: g?.phone || '' }; };
+const frSel = 'students(full_name,admission_no,enrollments(class_id,section_id,academic_year_id),student_guardians(is_primary,guardians(full_name,phone)))';
+async function frLoad(date) {
+  const sid = S.school.id;
+  const [pays, inv] = await Promise.all([
+    fetchAll(() => sb.from('payments').select(`id,receipt_no,amount,method,student_id,invoices(amount,amount_paid),${frSel}`).eq('school_id', sid).eq('paid_on', date).order('created_at')),
+    fetchAll(() => sb.from('invoices').select(`id,student_id,amount,amount_paid,${frSel}`).eq('school_id', sid).in('status', ['unpaid', 'partial']).order('id'))]);
+  const paid = pays.map(p => { const e = frEnr(p.students), pr = frPar(p.students); return { cs: classLabel(e.class_id, e.section_id), name: p.students?.full_name || '—', receipt: p.receipt_no || '', method: p.method ? t('pm_' + p.method) : '', amount: +p.amount || 0, left: Math.max(0, (+p.invoices?.amount || 0) - (+p.invoices?.amount_paid || 0)), sid: p.student_id, ...pr }; });
+  const by = {}; inv.forEach(i => { const o = by[i.student_id] ||= { sid: i.student_id, name: i.students?.full_name || '—', owed: 0, e: frEnr(i.students), ...frPar(i.students) }; o.owed += Math.max(0, (+i.amount || 0) - (+i.amount_paid || 0)); });
+  const owing = Object.values(by).filter(o => o.owed > 0).map(o => ({ cs: classLabel(o.e.class_id, o.e.section_id), name: o.name, owed: o.owed, parent: o.parent, phone: o.phone }));
+  return { paid, owing };
+}
+const frGroup = rows => { const g = {}; rows.forEach(r => (g[r.cs] ||= []).push(r)); return Object.entries(g).sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true })).map(([label, rs]) => ({ label, rows: rs.sort((a, b) => a.name.localeCompare(b.name)) })); };
+function frHTML(tab) {
+  const th = 'padding:8px 10px;text-align:left;background:#1e1b3a!important;color:#fff!important;font-size:12px', td = 'padding:7px 10px;color:#111!important', bar = c => `background:${c};color:#fff;font-weight:800;padding:6px 10px`;
+  const d = new Date(FR.date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const S0 = FR.sum, isPaid = tab === 'paid', groups = frGroup(isPaid ? FR.paid : FR.owing); let i = 0;
+  const cols = isPaid ? [['No.', 40], [t('student')], [t('fr_receipt')], [t('fr_method')], [t('fr_paid')], [t('fr_left')]] : [['No.', 40], [t('student')], [t('ax_parent')], [t('ax_parent_phone')], [t('fr_owed')]];
+  return `<div style="background:#fff;color:#111;padding:16px;border-radius:10px;font:13px/1.5 Arial,sans-serif"><div style="font-size:20px;font-weight:800">${esc(t('fr_title'))} · ${esc(d)}</div><div style="margin:2px 0 12px;font-weight:700;font-size:12px;color:#333">${esc(S.school?.name || '')}</div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">${[[t('fr_collected'), money(S0.total), '#059669'], [t('fr_students_paid'), S0.students, '#2563eb'], [t('fr_payments'), S0.count, '#7c3aed'], [t('fr_students_owing'), S0.owingN, '#d97706'], [t('fr_outstanding'), money(S0.owed), '#dc2626']].map(([l, v, c]) => `<div style="flex:1;min-width:110px;border-left:4px solid ${c};background:#f3f4f6;padding:6px 10px;border-radius:4px"><div style="font-size:11px;color:#555">${esc(l)}</div><div style="font-size:16px;font-weight:800;color:#111">${v}</div></div>`).join('')}</div>
+  <table style="width:100%;border-collapse:collapse"><thead><tr>${cols.map(([c, w]) => `<th style="${th}${w ? ';width:' + w + 'px' : ''}">${esc(c)}</th>`).join('')}</tr></thead><tbody>
+  ${groups.length ? groups.map(g => `<tr><td colspan="${cols.length}" style="${bar(isPaid ? '#2563eb' : '#dc2626')}">${esc(g.label)} (${g.rows.length})</td></tr>${g.rows.map(r => { i++; return `<tr style="background:${i % 2 ? '#f3f4f6' : '#fff'}"><td style="${td}">${i}</td><td style="${td};font-weight:600">${esc(r.name)}</td>${isPaid ? `<td style="${td}">${esc(r.receipt) || '—'}</td><td style="${td}">${esc(r.method) || '—'}</td><td style="${td};font-weight:700">${money(r.amount)}</td><td style="${td}">${r.left ? money(r.left) : '✓'}</td>` : `<td style="${td}">${esc(r.parent) || '—'}</td><td style="${td};white-space:nowrap">${r.phone ? `<a href="tel:${esc(r.phone.replace(/[^0-9+]/g, ''))}" style="color:#111!important;text-decoration:none">${esc(r.phone)}</a>` : '—'}</td><td style="${td};font-weight:700">${money(r.owed)}</td>`}</tr>`; }).join('')}`).join('') : `<tr><td colspan="${cols.length}" style="${td};text-align:center;padding:18px">${esc(t(isPaid ? 'fr_none_paid' : 'fr_none_owing'))}</td></tr>`}</tbody></table></div>`;
+}
+async function frDraw() {
+  const box = $('#fr-box'); if (!box) return; box.innerHTML = skeleton();
+  try { const d = await frLoad(FR.date); FR.paid = d.paid; FR.owing = d.owing; } catch (e) { box.innerHTML = `<div class="alert err">${esc(errMsg(e))}</div>`; return; }
+  FR.sum = { total: FR.paid.reduce((a, r) => a + r.amount, 0), count: FR.paid.length, students: new Set(FR.paid.map(r => r.sid)).size, owingN: FR.owing.length, owed: FR.owing.reduce((a, r) => a + r.owed, 0) };
+  box.innerHTML = `<div class="ax-chips" style="margin-bottom:10px"><button class="btn btn-sm ${FR.tab === 'paid' ? 'btn-primary' : ''}" data-act="fr-tab" data-tab="paid">${t('fr_paid_tab')} (${FR.paid.length})</button><button class="btn btn-sm ${FR.tab === 'owing' ? 'btn-primary' : ''}" data-act="fr-tab" data-tab="owing">${t('fr_owing_tab')} (${FR.owing.length})</button></div><div style="overflow-x:auto">${frHTML(FR.tab)}</div>`;
+}
+async function frOpen(date) {
+  FR.date = date || todayStr();
+  modal({ title: t('fr_title'), size: 'lg', body: `<div style="margin-bottom:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input type="date" id="fr-date" value="${FR.date}" max="${todayStr()}"><button class="btn btn-primary btn-sm" data-act="fr-print">${ic('printer', 14)} ${t('ax_print_pdf')}</button></div><div id="fr-box"></div>` });
+  const di = $('#fr-date'); if (di) di.onchange = () => { FR.date = di.value || FR.date; frDraw(); };
+  frDraw();
+}
+ACT['fr-open'] = el => frOpen(el?.dataset?.d);
+ACT['fr-tab'] = el => { FR.tab = el.dataset.tab; frDraw(); };
+ACT['fr-print'] = () => printDoc(frHTML(FR.tab), t('fr_title'));
+
 /* =====================================================================
    9.6 Examinations & marks
    ===================================================================== */
@@ -2928,7 +2972,8 @@ async function renderFees() {
   FEE.types = ok(await sb.from('fee_types').select('*').eq('school_id', S.school.id).order('name')).data || [];
   const tabs = [{ id: 'invoices', label: t('invoices') }, { id: 'payments', label: t('payments') }, { id: 'types', label: t('fee_types') }];
   const w = can('fees.write');
-  const head = w ? (FEE.tab === 'types' ? `<button class="btn btn-primary" data-act="ft-new">${ic('plus', 16)} ${t('add_fee_type')}</button>` : `<button class="btn btn-primary" data-act="inv-gen">${ic('plus', 16)} ${t('generate_invoices')}</button>`) : '';
+  const frBtn = can('fees.read') ? `<button class="btn" data-act="fr-open">${ic('printer', 16)} ${t('fr_btn')}</button>` : '';
+  const head = frBtn + (w ? (FEE.tab === 'types' ? `<button class="btn btn-primary" data-act="ft-new">${ic('plus', 16)} ${t('add_fee_type')}</button>` : `<button class="btn btn-primary" data-act="inv-gen">${ic('plus', 16)} ${t('generate_invoices')}</button>`) : '');
   let st = null; try { st = FEE.tab !== 'types' ? await refreshStats() : null; } catch (e) { st = null; }
   const kpi = st ? `<div class="stats fee-kpi">${[['wallet', 'green', money(st.month_collected), t('monthly_collection'), ''], ['alert', 'amber', money(st.unpaid_total), t('unpaid_fees'), t('n_invoices', { n: st.unpaid_count })], ['clock', 'red', num(st.overdue_count), t('overdue_invoices'), '']]
     .map(([i, tn, v, l, sub]) => `<div class="stat"><div class="stat-ic tone-${tn}">${ic(i, 22)}</div><div><div class="stat-v">${v}</div><div class="stat-l">${esc(l)}${sub ? ` · <span class="muted">${esc(sub)}</span>` : ''}</div></div></div>`).join('')}</div>` : '';
