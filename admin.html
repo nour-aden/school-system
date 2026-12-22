@@ -2241,7 +2241,7 @@ ACT['att-save'] = async el => withBusy(el, async () => {
   if (rows.some(r => !r.status)) return toast(t('mark_all_first'), 'error');
   const s = ok(await sb.from('attendance_sessions').upsert({ school_id: sid, section_id: st.sec, session_date: st.date, taken_by: S.user.id }, { onConflict: 'section_id,session_date' }).select('id').single()).data;
   ok(await sb.from('attendance_records').upsert(rows.map(r => ({ ...r, school_id: sid, session_id: s.id, marked_by: S.user.id })), { onConflict: 'session_id,student_id' }));
-  toast(`${axSecLabel(st.sec)} — ${t('ax_saved_ok')} · ${t('st_absent')}: ${rows.filter(r => r.status === 'absent').length}`); refreshStats(); loadRoster();
+  toast(`${axSecLabel(st.sec)} — ${t('ax_saved_ok')} · ${t('st_absent')}: ${rows.filter(r => r.status === 'absent').length}`); refreshStats(); loadRoster(); axAbsentReport(st.date, true);
 });
 
 /* ---- quick days + absent list ---- */
@@ -2417,14 +2417,14 @@ ACT['hist-print'] = () => printDoc(`<div class="sheet">${letterhead(t('student_h
    9.5b Attendance extras (additive): overview, alerts, class summary,
    weekly report, fines, fine payments, search
    ===================================================================== */
-Object.assign(I18N.en, { ax_parent: 'Parent name', ax_parent_phone: 'Parent phone', ax_saved_ok: 'attendance saved successfully', ax_collected_today: 'Collected today', ax_pick_class: 'Choose a class to take attendance', ax_all_classes: 'All classes', ax_tap_take: 'Tap to take attendance', ax_cls_status: 'Class status', ax_taken: 'Taken', ax_by: 'Taken by', ax_view_abs: 'Absent names', ax_none: '—', ax_overview: 'Overview', ax_alerts: 'Alerts', ax_classsum: 'Class summary', ax_weekly: 'Weekly report', ax_fines: 'Fines', ax_finepay: 'Fine payments',
+Object.assign(I18N.en, { ax_parent: 'Parent name', ax_parent_phone: 'Parent phone', ax_saved_ok: 'attendance saved successfully', ax_collected_today: 'Collected today', ax_pick_class: 'Choose a class to take attendance', ax_all_classes: 'All classes', ax_tap_take: 'Tap to take attendance', ax_total_cls: 'Total classes', ax_completed: 'Completed', ax_not_sub: 'Not submitted', ax_completion: 'Completion', ax_pres_total: 'Present today', ax_abs_total: 'Absent today', ax_time: 'Time', ax_status_all2: 'All statuses', ax_cls_status: 'Class status', ax_taken: 'Taken', ax_by: 'Taken by', ax_view_abs: 'Absent names', ax_none: '—', ax_overview: 'Overview', ax_alerts: 'Alerts', ax_classsum: 'Class summary', ax_weekly: 'Weekly report', ax_fines: 'Fines', ax_finepay: 'Fine payments',
   ax_search: 'Search student, class…', ax_rate_today: "Today's rate", ax_pending: 'Sections not taken', ax_last7: 'Last 7 days', ax_view_list: 'View list', ax_no_session: 'Not taken', ax_all_taken: 'All sections taken.',
   ax_min_abs: 'Min. absences', ax_window: 'Period', ax_days: 'days', ax_streak: 'In a row', ax_absences: 'Absences', ax_last_abs: 'Last absent', ax_no_alerts: 'No students reached this limit. 🎉', ax_alert_note: 'Students absent at least the chosen number of times in the period.', ax_alert_streak: 'with 3+ absences in a row',
   ax_sessions: 'Days taken', ax_week_start: 'Week starting', ax_no_week: 'No attendance for this week.',
   ax_add_fine: 'Add fine', ax_student: 'Student', ax_pick_student: 'Search and pick a student above.', ax_amount: 'Amount', ax_reason: 'Reason', ax_fine_date: 'Date', ax_fine_saved: 'Fine saved.', ax_need_student: 'Pick a student first.', ax_reason_def: 'Repeated absence',
   ax_paid: 'Paid', ax_balance: 'Balance', ax_f_unpaid: 'Unpaid', ax_f_partial: 'Partial', ax_f_paid: 'Paid', ax_f_waived: 'Waived', ax_total_fined: 'Total fines', ax_collected: 'Collected', ax_outstanding: 'Outstanding', ax_no_fines: 'No fines yet.',
   ax_pay: 'Record payment', ax_pay_saved: 'Payment recorded.', ax_over: 'Amount is more than the balance.', ax_method: 'Method', ax_m_cash: 'Cash', ax_m_mobile: 'Mobile money', ax_m_bank: 'Bank', ax_waive: 'Waive', ax_waive_q: 'Waive this fine for {name}?', ax_waived: 'Fine waived.', ax_del_q: 'Delete this fine for {name}? Its payments are deleted too.', ax_deleted: 'Fine deleted.', ax_no_pay: 'No payments in this period.', ax_received: 'Received', ax_status_all: 'All statuses', ax_fine_btn: 'Fine', ax_tbl_missing: 'Fines are not set up yet (run SQL 24).' });
-Object.assign(I18N.so, { ax_parent: 'Magaca waalidka', ax_parent_phone: 'Taleefanka waalidka', ax_saved_ok: 'xaadirinta si guul leh ayaa loo keydiyay', ax_collected_today: 'La ururiyay maanta', ax_pick_class: 'Dooro fasalka aad xaadirinta ka qaadayso', ax_all_classes: 'Dhammaan fasallada', ax_tap_take: 'Taabo si aad xaadirin u qaaddo', ax_cls_status: 'Xaaladda fasallada', ax_taken: 'La qaaday', ax_by: 'Qaaday', ax_view_abs: 'Magacyada maqan', ax_none: '—', ax_overview: 'Guudmar', ax_alerts: 'Digniin', ax_classsum: 'Kooban fasal', ax_weekly: 'Warbixin toddobaadle', ax_fines: 'Ganaaxyo', ax_finepay: 'Bixinta ganaaxa',
+Object.assign(I18N.so, { ax_parent: 'Magaca waalidka', ax_parent_phone: 'Taleefanka waalidka', ax_saved_ok: 'xaadirinta si guul leh ayaa loo keydiyay', ax_collected_today: 'La ururiyay maanta', ax_pick_class: 'Dooro fasalka aad xaadirinta ka qaadayso', ax_all_classes: 'Dhammaan fasallada', ax_tap_take: 'Taabo si aad xaadirin u qaaddo', ax_total_cls: 'Wadarta fasallada', ax_completed: 'La dhammeeyay', ax_not_sub: 'Aan la gudbin', ax_completion: 'Dhammaystirka', ax_pres_total: 'Joogo maanta', ax_abs_total: 'Maqan maanta', ax_time: 'Wakhtiga', ax_status_all2: 'Xaalad kasta', ax_cls_status: 'Xaaladda fasallada', ax_taken: 'La qaaday', ax_by: 'Qaaday', ax_view_abs: 'Magacyada maqan', ax_none: '—', ax_overview: 'Guudmar', ax_alerts: 'Digniin', ax_classsum: 'Kooban fasal', ax_weekly: 'Warbixin toddobaadle', ax_fines: 'Ganaaxyo', ax_finepay: 'Bixinta ganaaxa',
   ax_search: 'Raadi arday, fasal…', ax_rate_today: 'Xaadirka maanta', ax_pending: 'Fasallo aan la qaadin', ax_last7: '7-dii maalmood ee ugu dambeeyay', ax_view_list: 'Arag liiska', ax_no_session: 'Lama qaadin', ax_all_taken: 'Dhammaan fasallada waa la qaaday.',
   ax_min_abs: 'Ugu yaraan maqnaan', ax_window: 'Muddo', ax_days: 'maalmood', ax_streak: 'Isku xigta', ax_absences: 'Maqnaansho', ax_last_abs: 'Markii ugu dambeysay', ax_no_alerts: 'Arday xaddigan gaadhay ma jiro. 🎉', ax_alert_note: 'Ardayda ku maqnaa ugu yaraan tirada la doortay muddada dhexdeeda.', ax_alert_streak: 'oo 3+ jeer isku xigta maqnaa',
   ax_sessions: 'Maalmo la qaaday', ax_week_start: 'Toddobaadka bilaabma', ax_no_week: 'Toddobaadkan xaadiris ma jiro.',
@@ -2460,7 +2460,8 @@ const axCan = () => can('fees.read') || isTeacher();
 /* load sessions+records for a date range -> flat records */
 async function axLoad(from, to) {
   const ids = new Set(axSecs().map(s => s.id));
-  const rows = await fetchAll(() => sb.from('attendance_sessions').select('id,section_id,session_date,taken_by,attendance_records(student_id,status)').eq('school_id', S.school.id).gte('session_date', from).lte('session_date', to).order('id'));
+  const mk = cols => fetchAll(() => sb.from('attendance_sessions').select(cols).eq('school_id', S.school.id).gte('session_date', from).lte('session_date', to).order('id'));
+  let rows; try { rows = await mk('id,section_id,session_date,taken_by,created_at,attendance_records(student_id,status)'); } catch (e) { rows = await mk('id,section_id,session_date,taken_by,attendance_records(student_id,status)'); }
   const sess = rows.filter(r => ids.has(r.section_id));
   const recs = []; sess.forEach(s => (s.attendance_records || []).forEach(r => recs.push({ date: s.session_date, sec: s.section_id, sid: r.student_id, st: r.status })));
   return { sess, recs };
@@ -2472,7 +2473,7 @@ const axErr = (box, e) => { box.innerHTML = `<div class="card-pad"><div class="a
 const axNames = async ids => { const m = {}; for (const c of chunk([...new Set(ids)], 150)) { const { data } = await sb.from('students').select('id,full_name,admission_no').in('id', c); (data || []).forEach(x => m[x.id] = x); } return m; };
 
 /* ---- 1/2/8 overview ---- */
-const AXO = { day: todayStr() };
+const AXO = { day: todayStr(), cls: '', sec: '', status: '' };
 ACT['ax-ovday'] = el => { AXO.day = el.dataset.d; axViewOverview($('#att-body')); };
 async function axViewOverview(body) {
   body.innerHTML = skeleton();
@@ -2481,9 +2482,16 @@ async function axViewOverview(body) {
   const secs = axSecs(), days = [0, -1, -2].map(n => addDays(today, n));
   if (!days.includes(AXO.day)) AXO.day = today;
   let tn = {}; try { const { data } = await sb.from('teachers').select('user_id,full_name').eq('school_id', S.school.id); (data || []).forEach(x => tn[x.user_id] = x.full_name); } catch (e) { }
-  const clsRows = secs.map(sc => { const ss = d.sess.find(x => x.section_id === sc.id && x.session_date === AXO.day), rs = (ss?.attendance_records || []), c = axCnt(rs.map(r => ({ st: r.status })));
-    return { cs: axSecLabel(sc.id), stt: ss ? `<span class="badge b-green">${t('ax_taken')}</span>` : `<span class="badge b-red">${t('ax_no_session')}</span>`, by: ss ? (tn[ss.taken_by] || '—') : '', n: ss ? rs.length : '', pr: ss ? c.present : '', ab: ss ? c.absent : '', lt: ss ? c.late : '', rt: ss ? axRate(c) + '%' : '',
+  const miss = [...new Set(d.sess.map(x => x.taken_by).filter(u => u && !tn[u]))];
+  if (miss.length) { try { const { data } = await sb.from('profiles').select('id,full_name').in('id', miss); (data || []).forEach(x => tn[x.id] = x.full_name); } catch (e) { } }
+  const allRows = secs.map(sc => { const ss = d.sess.find(x => x.section_id === sc.id && x.session_date === AXO.day), rs = (ss?.attendance_records || []), c = axCnt(rs.map(r => ({ st: r.status })));
+    return { sc, ss, c, n: rs.length }; });
+  const doneN = allRows.filter(x => x.ss).length, sumP = allRows.reduce((a, x) => a + x.c.present + x.c.late, 0), sumA = allRows.reduce((a, x) => a + x.c.absent, 0);
+  const clsRows = allRows.filter(x => (!AXO.cls || x.sc.class_id === AXO.cls) && (!AXO.sec || x.sc.id === AXO.sec) && (!AXO.status || (AXO.status === 'taken') === !!x.ss)).map(({ sc, ss, c, n }) => {
+    return { cs: axSecLabel(sc.id), stt: ss ? `<span class="badge b-green">${t('ax_taken')}</span>` : `<span class="badge b-red">${t('ax_no_session')}</span>`, by: ss ? (tn[ss.taken_by] || '—') : '', tm: ss?.created_at ? new Date(ss.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '', n: ss ? n : '', pr: ss ? c.present : '', ab: ss ? c.absent : '', lt: ss ? c.late : '', rt: ss ? axRate(c) + '%' : '',
       act: ss && c.absent ? `<button class="btn btn-sm" data-act="ax-goabs" data-d="${AXO.day}">${t('ax_view_abs')}</button>` : '' }; });
+  const monCards = `<div class="stats" style="padding:12px 0 0">${axStat('layers', 'blue', secs.length, t('ax_total_cls'))}${axStat('check', 'green', doneN, t('ax_completed'))}${axStat('x', 'red', secs.length - doneN, t('ax_not_sub'))}${axStat('calendar', 'amber', (secs.length ? Math.round(doneN / secs.length * 100) : 0) + '%', t('ax_completion'))}${axStat('users', 'green', sumP, t('ax_pres_total'))}${axStat('x', 'red', sumA, t('ax_abs_total'))}</div>`;
+  const monFilters = `<div class="ax-chips" style="margin-top:10px"><select id="ox-cls" style="min-width:140px"><option value="">${t('all_classes')}</option>${S.classes.filter(c => secs.some(x => x.class_id === c.id)).map(c => `<option value="${c.id}" ${AXO.cls === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select><select id="ox-st" style="min-width:140px"><option value="">${t('ax_status_all2')}</option><option value="taken" ${AXO.status === 'taken' ? 'selected' : ''}>${t('ax_completed')}</option><option value="pending" ${AXO.status === 'pending' ? 'selected' : ''}>${t('ax_not_sub')}</option></select></div>`;
   const byDay = dt => { const recs = d.recs.filter(r => r.date === dt); return { recs, c: axCnt(recs), taken: new Set(d.sess.filter(s => s.session_date === dt).map(s => s.section_id)).size }; };
   const T = byDay(today), pendingToday = secs.length - T.taken;
   const trend = Array.from({ length: 7 }, (_, i) => { const dt = addDays(from, i), x = byDay(dt); return { dt, rate: axRate(x.c), has: x.recs.length > 0 }; });
@@ -2495,11 +2503,13 @@ async function axViewOverview(body) {
     ${x.recs.length ? `<div class="ax-big">${axRate(x.c)}%</div><div class="summary-row" style="padding:6px 0 0"><span class="ax-pill">${t('abs_count')}: ${x.c.absent}</span><span class="ax-pill">${t('late_count')}: ${x.c.late}</span><span class="ax-pill">${t('excused_count')}: ${x.c.excused}</span></div>` : `<div class="muted" style="padding:14px 0">${t('ax_no_session')}</div>`}
     <button class="btn btn-sm" style="margin-top:8px" data-act="ax-goabs" data-d="${dt}">${t('ax_view_list')}</button></div>`; }).join('')}</div>
   <div style="padding:16px 18px 0"><div class="section-title">${t('ax_cls_status')}</div>
-    <div class="ax-chips">${[0, -1, -2].map((n, i) => { const dt = addDays(today, n); return `<button class="btn btn-sm ${AXO.day === dt ? 'btn-primary' : ''}" data-act="ax-ovday" data-d="${dt}">${t(['d_today', 'd_yest', 'd_2ago'][i])}</button>`; }).join('')}</div>
-    <div class="table-wrap" style="margin-top:10px">${tableHTML([{ k: 'cs', l: t('class_section') }, { k: 'stt', l: t('status'), html: true }, { k: 'by', l: t('ax_by') }, { k: 'n', l: t('students'), num: true }, { k: 'pr', l: t('st_present'), num: true }, { k: 'ab', l: t('st_absent'), num: true }, { k: 'lt', l: t('st_late'), num: true }, { k: 'rt', l: t('attendance_rate'), num: true }, { k: 'act', l: '', html: true }], clsRows)}</div></div>
+    <div class="ax-chips">${[0, -1, -2].map((n, i) => { const dt = addDays(today, n); return `<button class="btn btn-sm ${AXO.day === dt ? 'btn-primary' : ''}" data-act="ax-ovday" data-d="${dt}">${t(['d_today', 'd_yest', 'd_2ago'][i])}</button>`; }).join('')}<button class="btn btn-sm" data-act="ax-abs-rep" data-d="${AXO.day}">${ic('printer', 14)} ${t('ax_daily_abs')}</button></div>
+    ${monCards}${monFilters}<div class="table-wrap" style="margin-top:10px">${tableHTML([{ k: 'cs', l: t('class_section') }, { k: 'stt', l: t('status'), html: true }, { k: 'by', l: t('ax_by') }, { k: 'tm', l: t('ax_time') }, { k: 'n', l: t('students'), num: true }, { k: 'pr', l: t('st_present'), num: true }, { k: 'ab', l: t('st_absent'), num: true }, { k: 'lt', l: t('st_late'), num: true }, { k: 'rt', l: t('attendance_rate'), num: true }, { k: 'act', l: '', html: true }], clsRows)}</div></div>
   <div style="padding:16px 18px"><div class="section-title">${t('ax_last7')}</div><div class="ax-bars">${trend.map(x => `<div class="ax-bar"><div class="ax-bar-v">${x.has ? x.rate + '%' : ''}</div><div class="ax-bar-t"><i style="height:${x.has ? Math.max(4, x.rate) : 0}%"></i></div><div class="ax-bar-l">${x.dt.slice(8)}/${x.dt.slice(5, 7)}</div></div>`).join('')}</div></div>
   <div style="padding:0 18px 18px;display:flex;gap:10px;flex-wrap:wrap">${streakN ? `<a class="alert warn" style="flex:1;min-width:220px;text-decoration:none;display:block" href="javascript:void 0" data-act="ax-goalerts"><b>${streakN}</b> ${t('students')} ${t('ax_alert_streak')} →</a>` : ''}${pendingToday ? `<div class="alert warn" style="flex:1;min-width:220px"><b>${t('ax_pending')}:</b> ${secs.filter(s => !d.sess.some(x => x.session_date === today && x.section_id === s.id)).slice(0, 12).map(s => esc(axSecLabel(s.id))).join(', ')}${pendingToday > 12 ? '…' : ''}</div>` : `<div class="alert" style="flex:1;min-width:220px">${t('ax_all_taken')}</div>`}</div>`;
+  axBindMon();
 }
+function axBindMon() { const c = $('#ox-cls'), st = $('#ox-st'); if (c) c.onchange = () => { AXO.cls = c.value; axViewOverview($('#att-body')); }; if (st) st.onchange = () => { AXO.status = st.value; axViewOverview($('#att-body')); }; }
 ACT['ax-goabs'] = el => { (ATT.abs ||= { date: el.dataset.d, cls: '', sec: '' }).date = el.dataset.d; ATT.tab = 'absent'; renderAttendance(); };
 ACT['ax-goalerts'] = () => { ATT.tab = 'alerts'; renderAttendance(); };
 
@@ -2666,6 +2676,33 @@ function axMountSearch() {
   $('#ax-q').addEventListener('input', debounce(e => { ATT.q = e.target.value; axApplyQ(); }, 200));
   new MutationObserver(() => { if (ATT.q) axApplyQ(); }).observe(host, { childList: true, subtree: true });
 }
+
+/* ---- daily absent report: all classes on one page (name, parent, phone) ---- */
+Object.assign(I18N.en, { ax_daily_abs: 'Daily absent report', ax_abs_title: 'Absent Students', ax_students_n: 'students', ax_no_abs_day: 'No absent students for this day.', ax_print_pdf: 'Print / PDF' });
+Object.assign(I18N.so, { ax_daily_abs: 'Warbixinta maqnaanshaha maalinlaha ah', ax_abs_title: 'Ardayda Maqan', ax_students_n: 'arday', ax_no_abs_day: 'Maalintan arday maqan ma jirto.', ax_print_pdf: 'Daabac / PDF' });
+async function axAbsentData(date) {
+  const ids = new Set(axSecs().map(s => s.id));
+  const rows = await fetchAll(() => sb.from('attendance_sessions').select('id,section_id,attendance_records(status,students(full_name,admission_no,student_guardians(is_primary,guardians(full_name,phone))))').eq('school_id', S.school.id).eq('session_date', date).order('id'));
+  const groups = rows.filter(r => ids.has(r.section_id)).map(r => ({ label: axSecLabel(r.section_id), rows: (r.attendance_records || []).filter(x => x.status === 'absent' && x.students).map(x => { const sg = x.students.student_guardians || [], g = (sg.find(q => q.is_primary) || sg[0])?.guardians; return { name: x.students.full_name, parent: g?.full_name || '', phone: g?.phone || '' }; }).sort((a, b) => a.name.localeCompare(b.name)) })).filter(g => g.rows.length).sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }));
+  return groups;
+}
+function axAbsHTML(date, groups) {
+  const n = groups.reduce((a, g) => a + g.rows.length, 0); let i = 0;
+  const d = new Date(date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const th = 'padding:8px 10px;text-align:left;background:#1e1b3a!important;color:#fff!important;font-size:12px';
+  return `<div style="background:#fff;color:#111;padding:16px;border-radius:10px;font:13px/1.5 Arial,sans-serif"><div style="font-size:20px;font-weight:800">${esc(t('ax_abs_title'))} · ${esc(d)}</div><div style="margin:2px 0 12px;font-weight:700;font-size:12px;color:#333">${n} ${t('ax_students_n')}${S.school?.name ? ' · ' + esc(S.school.name) : ''}</div>
+  <table style="width:100%;border-collapse:collapse"><thead><tr><th style="${th};width:40px">No.</th><th style="${th}">${t('student')}</th><th style="${th}">${t('ax_parent')}</th><th style="${th}">${t('ax_parent_phone')}</th></tr></thead><tbody>
+  ${groups.map(g => `<tr><td colspan="4" style="background:#dc2626;color:#fff;font-weight:800;padding:6px 10px;border-radius:2px">${esc(g.label)}</td></tr>${g.rows.map(r => { i++; return `<tr style="background:${i % 2 ? '#f3f4f6' : '#fff'}"><td style="padding:7px 10px;color:#111!important">${i}</td><td style="padding:7px 10px;color:#111!important;font-weight:600">${esc(r.name)}</td><td style="padding:7px 10px;color:#111!important">${esc(r.parent) || '—'}</td><td style="padding:7px 10px;color:#111!important;white-space:nowrap">${r.phone ? `<a href="tel:${esc(r.phone.replace(/[^0-9+]/g, ''))}" style="color:#111!important;text-decoration:none">${esc(r.phone)}</a>` : '—'}</td></tr>`; }).join('')}`).join('')}</tbody></table></div>`;
+}
+let AX_ABSREP = { date: '', groups: [] };
+async function axAbsentReport(date, auto) {
+  let groups; try { groups = await axAbsentData(date); } catch (e) { if (!auto) handleErr(e); return; }
+  if (auto && !groups.length) return;
+  AX_ABSREP = { date, groups };
+  modal({ title: t('ax_daily_abs'), size: 'lg', body: groups.length ? `<div style="overflow-x:auto">${axAbsHTML(date, groups)}</div><div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-primary" data-act="ax-absrep-print">${ic('printer', 14)} ${t('ax_print_pdf')}</button></div>` : emptyState(t('ax_no_abs_day'), 'check') });
+}
+ACT['ax-abs-rep'] = el => axAbsentReport(el.dataset.d || todayStr());
+ACT['ax-absrep-print'] = () => printDoc(axAbsHTML(AX_ABSREP.date, AX_ABSREP.groups), t('ax_abs_title'));
 
 /* =====================================================================
    9.6 Examinations & marks
@@ -3919,7 +3956,12 @@ function memberFields(isNew) {
   return [...(isNew ? [{ k: 'email', l: 'email', type: 'email', req: true, full: true }] : []), { k: 'role', l: 'role', type: 'select', req: true, opts: ROLES.map(r => ({ v: r, l: t('role_' + r) })) },
     ...(isNew ? [] : [{ k: 'status', l: 'status', type: 'select', req: true, opts: [{ v: 'active', l: t('st_active') }, { v: 'inactive', l: t('st_inactive') }] }])];
 }
-function permBoxes(sel) { return `<div class="section-title">${t('extra_permissions')}</div><div class="fg full"><div class="help">${t('perm_help')}</div><div class="form-grid" id="perm-box" style="margin-top:8px">${PERM_LIST.map(p => `<label class="check"><input type="checkbox" value="${p}" ${sel.includes(p) ? 'checked' : ''}> <span>${t('perm_' + p.replace('.', '_'))}</span></label>`).join('')}</div></div>`; }
+const OFFICER_PERMS = ['students.read', 'academics.read', 'attendance.read', 'attendance.write', 'fees.read', 'fees.write', 'reports.read'];
+Object.assign(I18N.en, { ax_officer: 'Attendance & Finance Officer', ax_officer_help: 'Quick setup: role Staff + attendance and fee permissions only (no marks, teachers or settings).' });
+Object.assign(I18N.so, { ax_officer: 'Xafiiska Xaadirinta & Lacagta', ax_officer_help: 'Dejin degdeg ah: doorka Staff + oggolaanshaha xaadirinta iyo lacagta oo keliya (marks, macallimiin iyo settings ma jiraan).' });
+ACT['ax-officer-preset'] = el => { const m = el.closest('.modal') || document; const r = m.querySelector('[name=role]'); if (r) { r.value = 'staff'; r.dispatchEvent(new Event('change')); } $$('#perm-box input', m).forEach(i => { i.checked = OFFICER_PERMS.includes(i.value); }); toast(t('ax_officer')); };
+const permBoxes = sel => `<div class="fg full"><button type="button" class="btn btn-sm btn-primary" data-act="ax-officer-preset">${t('ax_officer')}</button><div class="help" style="margin-top:6px">${t('ax_officer_help')}</div></div>` + permBoxesOrig(sel);
+function permBoxesOrig(sel) { return `<div class="section-title">${t('extra_permissions')}</div><div class="fg full"><div class="help">${t('perm_help')}</div><div class="form-grid" id="perm-box" style="margin-top:8px">${PERM_LIST.map(p => `<label class="check"><input type="checkbox" value="${p}" ${sel.includes(p) ? 'checked' : ''}> <span>${t('perm_' + p.replace('.', '_'))}</span></label>`).join('')}</div></div>`; }
 const pickPerms = el => $$('#perm-box input:checked', el).map(i => i.value);
 ACT['mem-new'] = () => formModal({ title: t('add_member'), fields: memberFields(true), extra: permBoxes([]), values: { role: 'staff' }, size: 'lg',
   onSubmit: async (v, f, el) => { ok(await sb.rpc('add_member_by_email', { p_school: S.school.id, p_email: v.email, p_role: v.role, p_permissions: v.role === 'staff' ? pickPerms(el) : [] })); toast(t('saved')); route(); } });
