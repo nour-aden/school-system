@@ -662,8 +662,9 @@ async function loadContext(session) {
   if (gu.error || !gu.data || !gu.data.user) { await sb.auth.signOut(); return showAuth('login'); }
   S.user = gu.data.user;
   const m = ok(await sb.from('school_members').select('*, schools(*)').eq('user_id', S.user.id).eq('status', 'active')).data || [];
-  const mine = m.find(x => x.role === 'teacher') || m.find(x => x.role === 'school_admin');
+  const mine = m.find(x => x.role === 'teacher') || m.find(x => x.role === 'school_admin') || m.find(x => x.role === 'staff') || m.find(x => x.role === 'accountant');
   if (!mine) return notice(t('no_access_title'), t('no_access'));
+  if (mine.role === 'staff' || mine.role === 'accountant') { location.replace(ADMIN_PORTAL_URL); return; }
   if (mine.role !== 'teacher') return notice(t('admin_notice_title'), t('admin_notice'), `<a class="btn btn-primary" style="width:100%;margin-top:6px" href="${ADMIN_PORTAL_URL}">${t('open_admin')}</a>`);
   S.member = mine; S.school = mine.schools;
   if (!S.school) return notice(t('sub_title'), t('sub_unavailable'));   // school row hidden by RLS (suspended / expired)
