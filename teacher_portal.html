@@ -664,7 +664,10 @@ async function loadContext(session) {
   const m = ok(await sb.from('school_members').select('*, schools(*)').eq('user_id', S.user.id).eq('status', 'active')).data || [];
   const mine = m.find(x => x.role === 'teacher') || m.find(x => x.role === 'school_admin') || m.find(x => x.role === 'staff') || m.find(x => x.role === 'accountant');
   if (!mine) return notice(t('no_access_title'), t('no_access'));
-  if (mine.role === 'staff' || mine.role === 'accountant') { location.replace(ADMIN_PORTAL_URL); return; }
+  if (mine.role === 'staff' || mine.role === 'accountant') {
+    $('#boot').hidden = true; $('#app').hidden = true; const h = $('#auth'); h.hidden = false; h.className = 'auth';
+    h.innerHTML = `<div class="auth-card"><h1>${esc(t('admin_notice_title'))}</h1><p class="muted">${esc(t('admin_notice'))}</p><a class="btn btn-primary" style="width:100%;margin-top:6px;display:block;text-align:center" href="${ADMIN_PORTAL_URL}">${t('open_admin')}</a><button class="btn" style="width:100%;margin-top:10px" data-act="logout">${t('sign_out')}</button></div>`;
+    setTimeout(() => { location.replace(ADMIN_PORTAL_URL); }, 600); return; }
   if (mine.role !== 'teacher') return notice(t('admin_notice_title'), t('admin_notice'), `<a class="btn btn-primary" style="width:100%;margin-top:6px" href="${ADMIN_PORTAL_URL}">${t('open_admin')}</a>`);
   S.member = mine; S.school = mine.schools;
   if (!S.school) return notice(t('sub_title'), t('sub_unavailable'));   // school row hidden by RLS (suspended / expired)
